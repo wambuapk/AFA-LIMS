@@ -90,7 +90,7 @@ jobs:
           "$GITHUB_WORKSPACE/.local/tools/bin/python" edition/scripts/demo_check.py 3000
       - name: Block artifact promotion on known Python advisories
         run: .local/tools/bin/pip-audit -r .local-requirements.txt --no-deps --disable-pip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event_name != 'pull_request'
         with:
           name: controlled-development-build
