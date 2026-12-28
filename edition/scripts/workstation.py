@@ -1,5 +1,6 @@
 """Run one local LIMS installation. Never use an ambient database connection."""
 
+import csv
 import hashlib
 import os
 import secrets
@@ -28,6 +29,21 @@ def pg(name, *args, check=False, **options):
     return subprocess.run([program, "-D", DATA, *args], check=check, **options)
 
 
+def grant_windows_database_access():
+    # PostgreSQL drops administrator permissions before reading its password
+    # file. Grant the signed-in user's SID access even on elevated runners.
+    system = Path(os.environ["SystemRoot"]) / "System32"
+    identity = subprocess.check_output(
+        [system / "whoami.exe", "/user", "/fo", "csv", "/nh"]
+    )
+    _, sid = next(csv.reader(identity.decode("ascii", errors="replace").splitlines()))
+    subprocess.run(
+        [system / "icacls.exe", LOCAL, "/grant", f"*{sid}:(OI)(CI)M"],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+
+
 def secret(path):
     if not path.exists():
         if (DATA / "PG_VERSION").exists():
@@ -45,12 +61,17 @@ def secret(path):
 def database(action):
     # Preserve existing Mac clusters and keep Unix socket names short even in deep folders.
     initialized = (DATA / "PG_VERSION").is_file()
-    if action in ("setup", "stop") and not initialized:
-        sys.exit("Start this installation before using setup or stop.")
+    if action == "setup" and not initialized:
+        sys.exit("Start this installation before using setup.")
     if action == "stop":
-        if pg("pg_ctl", "status", stdout=subprocess.DEVNULL).returncode == 0:
+        if (
+            initialized
+            and pg("pg_ctl", "status", stdout=subprocess.DEVNULL).returncode == 0
+        ):
             pg("pg_ctl", "-m", "fast", "-w", "stop", check=True)
         return
+    if WINDOWS and not initialized:
+        grant_windows_database_access()
     secret(LOCAL / "key")
     connection = {}
     if WINDOWS:
@@ -142,7 +163,12 @@ def main(action):
         if name.startswith(("PG", "DJANGO_")) or name == "HTTPS_ONLY":
             del os.environ[name]
     LOCAL.mkdir(mode=0o700, exist_ok=True)
-    if LOCAL.is_symlink() or DATA.is_symlink():
+    if (
+        LOCAL.is_symlink()
+        or DATA.is_symlink()
+        or LOCAL.is_junction()
+        or DATA.is_junction()
+    ):
         sys.exit("Use a private local installation without linked data directories.")
     conn = database(action)
     if action == "stop":

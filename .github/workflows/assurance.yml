@@ -24,13 +24,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check first launch, database restart and empty installation
-        run: |
-          python launch.py check
-          python launch.py stop
-          python launch.py check
+      - name: Check first launch and empty installation
+        run: python launch.py check
+      - name: Stop the database before restart
+        run: python launch.py stop
+      - name: Check restart with the existing database
+        run: python launch.py check
       - name: Stop the private test database
-        if: always()
+        if: always() && hashFiles('.local/data/PG_VERSION') != ''
         run: python launch.py stop
   stage:
     needs: desktop
