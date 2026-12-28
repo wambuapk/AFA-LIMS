@@ -1,6 +1,6 @@
 asgiref==3.14.0
 charset-normalizer==3.5.3
-Django==5.2.20
+Django==6.1.4
 django-otp==1.8.1
 et_xmlfile==2.0.0
 openpyxl==3.1.5
