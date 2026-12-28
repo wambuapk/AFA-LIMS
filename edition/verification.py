@@ -9,6 +9,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import URLResolver, get_resolver, reverse
 from django.utils import timezone
 
+from edition.audit_checks import AuditTrailTests  # noqa: F401 - included in this suite
 from edition.urls import urlpatterns
 from edition.views import LabelForm
 from intake.urls import urlpatterns as intake_routes

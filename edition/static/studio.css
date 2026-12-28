@@ -691,3 +691,15 @@ body[data-mode=staff] .biMetrics{grid-template-columns:repeat(4,minmax(0,1fr));g
   header .location{font-size:11.5px}
   header .soft[aria-label="Demo sign in"]{font-size:11.5px}
 }
+
+.auditTabs{display:flex;flex-wrap:wrap}
+.auditList{margin:16px 0 24px 7px;border-left:2px solid var(--line)}
+.auditItem,.auditVersion{overflow-wrap:anywhere}
+.auditItem{position:relative;padding:12px 10px 21px 24px}
+.auditItem:before{content:"";position:absolute;left:-7px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--surface)}
+.auditItem.flagged:before{background:var(--ochre)}
+.auditItem h3,.auditVersion h3{margin:7px 0}
+.auditChange{display:grid;grid-template-columns:1fr 1.5fr 1.5fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.auditChange div{white-space:pre-wrap;min-width:0}
+.auditFilters label{min-width:0}
+@media(max-width:740px){.auditChange{grid-template-columns:repeat(2,minmax(0,1fr))}.auditChange strong{grid-column:1/-1}.auditFilters label,.auditFilters input{width:100%}}

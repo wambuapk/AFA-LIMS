@@ -10,10 +10,11 @@ from django.utils import timezone
 
 from intake.models import Receipt
 from intake.views import cases, data, edit
-from staff.access import R, restricted
+from staff.access import R, BlockedOperation, restricted
 from staff.date_widgets import EventTimeInput
 from staff.models import record
 
+from . import integrity
 from .models import (
     Certificate,
     Check,
@@ -216,6 +217,20 @@ def runs(request):
 def worksheet(request, pk):
     a = request.assignment
     w = get_object_or_404(assigned(a).select_for_update(of=("self",)), pk=pk)
+    if hasattr(w, "result"):
+        if request.method == "POST":
+            fields = sorted(
+                set(integrity.FIELDS).intersection(request.POST)
+                | ({"raw"} if request.FILES else set())
+            )
+            if a.role == R.ANALYST or fields:
+                raise BlockedOperation(
+                    w.result,
+                    integrity.BLOCKED,
+                    "Write to a submitted worksheet",
+                    fields=fields,
+                )
+        integrity.verify_record(w.result)
     record(a, w, "Worksheet viewed")
     if a.role == R.SIGN:
         from .reporting import issue, scopes
@@ -244,7 +259,13 @@ def worksheet(request, pk):
             result.raw.seek(0)
             result.raw.name = uuid4().hex
             result.save()
-            record(a, result, "Submitted for review", sha256=result.digest)
+            record(
+                a,
+                result,
+                integrity.SUBMITTED,
+                sha256=result.digest,
+                result_v1=integrity.fingerprint(result),
+            )
             return redirect("runs")
     else:
         form = ReviewForm(data(request))
@@ -257,8 +278,7 @@ def worksheet(request, pk):
                 )
                 return render(request, "evidence.html", {"w": w, "form": form})
             require(w.result.author.user_id != a.user_id)
-            with w.result.raw.open("rb") as stream:
-                require(hashlib.sha256(stream.read()).hexdigest() == w.result.digest)
+            integrity.verify_result(w.result)
             review = form.save(commit=False)
             review.result = w.result
             review.reviewer = a
@@ -311,7 +331,8 @@ def download(request, pk):
         replacement=None,
         impacts=None,
     )
-    require(hashlib.sha256(cert.pdf).hexdigest() == cert.digest)
+    integrity.verify_result(cert.result)
+    integrity.verify_certificate(cert)
     inline = request.GET.get("view") == "1"
     disposition = "inline" if inline else "attachment"
     record(

@@ -28,7 +28,7 @@ from .models import Case, Custody, Notice, Receipt, Sample, Sampling
 INTAKE = (R.OFFICER, R.RECEPTION, R.SUPERVISOR)
 SERVICES = {
     R.AUDIT: [
-        ("audit", "Audit evidence", "View the history of a granted case", "file")
+        ("audit", "Audit Trail", "View the history of a granted case", "file")
     ],
     R.OFFICER: [
         ("new", "Record sampling", "Register field samples for reception", "plus"),

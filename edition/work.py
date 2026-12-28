@@ -1,7 +1,5 @@
 """Route staff to their next authorised action on the original records."""
 
-import hashlib
-
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponse
@@ -10,8 +8,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_safe
 
 from intake.views import INTAKE, pending_sampling, samples, search
+from science.integrity import verify_result
 from science.models import Work
-from science.operations import require
 from science.views import assigned
 from staff.access import R, restricted
 from staff.models import record
@@ -180,9 +178,7 @@ def queue(request):
 def raw_evidence(request, pk):
     a = request.assignment
     work = get_object_or_404(assigned(a), pk=pk, result__isnull=False)
-    with work.result.raw.open("rb") as source:
-        data = source.read()
-    require(hashlib.sha256(data).hexdigest() == work.result.digest)
+    data = verify_result(work.result, download=True)
     record(a, work.result, "Worksheet evidence downloaded", sha256=work.result.digest)
     return HttpResponse(
         data,

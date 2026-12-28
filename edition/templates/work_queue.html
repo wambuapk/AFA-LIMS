@@ -5,6 +5,7 @@
 {% elif active.role == 'receive' %}<a class="primary" href="{% url 'register' %}">Expected arrivals</a>
 {% elif active.role == 'sign' %}<a class="secondary" href="{% url 'runs' %}">Issued reports</a>{% endif %}</div>
 <div class="actions">
+<a class="secondary" href="{% url 'audit_trail' %}">{% include 'icon.html' with icon="history" %} Audit Trail</a>
 {% if active.role == 'supervise' or active.role == 'analyse' or active.role == 'quality' %}<a class="secondary" href="{% url 'disposal' %}">Sample disposal</a>{% endif %}
 {% if active.role == 'request' %}{% include 'form_actions.html' with form_key='work-sampling' %}
 {% elif active.role == 'receive' %}{% include 'form_actions.html' with form_key='work-receipt' %}
@@ -22,6 +23,7 @@
 <div class="pagehead"><div><span class="badge">{{ row.status }}</span><h2>{{ row.sample.commodity }} · {{ row.sample.service }}</h2></div>
 <a class="primary" href="{{ row.href }}">{{ row.action }} {% include "icon.html" with icon="arrow-right" %}</a></div>
 <p>{% if row.reference %}{{ row.reference }} · {{ row.sample.identifier }} · {% endif %}Lab ID {{ row.lab|default:"pending receipt" }}</p>
+{% if row.lab and active.role == 'supervise' or row.lab and active.role == 'quality' %}<a class="textlink" href="{% url 'audit_trail' %}?tab=results&amp;q={{ row.lab }}">Result history</a>{% endif %}
 {% if row.run %}<p>Method {{ row.run.method.code }} · Equipment {{ row.run.instrument.code }}</p>{% endif %}
 <small>{{ row.sample.case.get_priority_display }} · Due {{ row.sample.case.due|date:"d M Y" }}</small>
 </article>

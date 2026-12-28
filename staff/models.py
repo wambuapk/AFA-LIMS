@@ -97,6 +97,13 @@ class Event(m.Model):
     reason = m.TextField(blank=True)
     evidence = m.JSONField(default=dict)
 
+    class Meta:
+        indexes = [
+            m.Index(fields=["target", "action"], name="audit_target_action"),
+            m.Index(fields=["site", "-at", "-id"], name="audit_site_time"),
+            m.Index(fields=["site", "action", "-at"], name="audit_site_action_time"),
+        ]
+
 
 def record(a, obj, action, reason="", **evidence):
     return Event.objects.create(

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Action blocked{% endblock %}
+{% block content %}
+<section class="panel">
+<h1>Action blocked</h1>
+<p>The submitted record is protected. No changes were saved.</p>
+<p>Contact Quality with audit event <strong>#{{ event_id }}</strong> before continuing. Corrections require a new worksheet and independent review.</p>
+<a class="secondary" href="{% url 'home' %}">Return to workspace</a>
+</section>
+{% endblock %}

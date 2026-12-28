@@ -30,6 +30,29 @@ def check(page):
         failures.append((page.url, issues))
 
 
+def check_audit(page, label, landing):
+    url = base + "audit-trail/"
+    assert (
+        page.locator("[data-section=audit_trail]")
+        .first.get_attribute("href")
+        .endswith("audit-trail/")
+    )
+    page.goto(url)
+    assert page.locator("h1").inner_text() == "Audit Trail"
+    assert page.locator(".auditItem").count() > 0
+    check(page)
+    page.locator(".auditTabs").get_by_text("Integrity alerts").click()
+    assert page.locator(".auditList .empty").count() == 1
+    if label in ("Supervisor", "Analyst"):
+        page.locator(".auditTabs").get_by_text("Result history").click()
+        assert page.locator(".auditList .empty").count() == 1
+    else:
+        assert page.request.get(url + "?tab=results").status == 403
+    page.goto(url + "?start=2099-01-01")
+    assert page.locator(".auditFilters .errorlist").count() == 1
+    page.goto(base + landing)
+
+
 def check_quality_reviews(page, label, landing):
     url = base + "quality-reviews/"
     assert (
@@ -246,6 +269,7 @@ with sync_playwright() as p:
         page.click("#themeToggle")
         check(page)
         check_notifications(page, label, landing)
+        check_audit(page, label, landing)
         check_quality_reviews(page, label, landing)
         if label in ("Analyst", "Supervisor"):
             assert page.locator(".journey h2").inner_text() == "Laboratory Workflow"

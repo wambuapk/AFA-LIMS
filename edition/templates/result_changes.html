@@ -1,0 +1,4 @@
+{% if changes %}<h3>Changes Since Previous Submission</h3>
+{% for label,before,after in changes %}
+<div class="auditChange"><strong>{{ label }}</strong><div><small>Before</small>{{ before|default:"—" }}</div><div><small>After</small>{{ after|default:"—" }}</div></div>
+{% endfor %}{% endif %}

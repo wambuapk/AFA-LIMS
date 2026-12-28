@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Result History{% endblock %}
+{% block content %}
+<a class="textlink" href="{% url 'audit_trail' %}?tab=results">{% include "icon.html" with icon="arrow-left" %} Audit Trail</a>
+<h1>Result History</h1>
+<p>{{ receipt.sample.service }} · {{ receipt.sample.identifier }} · Lab ID {{ receipt.lab_id }}</p>
+<p>Versions are shown newest first. Each submission retains its own review and publication history.</p>
+{% for result in history %}
+<article class="panel auditVersion">
+<div class="pagehead"><h2>Version {{ result.number }} · Result #{{ result.pk }}</h2>
+<form method="post" action="{% url 'verify_result' result.pk %}">{% include 'context.html' %}<button class="secondary">{% include "icon.html" with icon="shield-check" %} Check integrity</button></form></div>
+<p>Submitted by {{ result.author.user.get_username }} · {{ result.submitted|date:"d M Y H:i:s" }} EAT</p>
+<h3>{{ result.qualifier }} {{ result.value }} {{ result.unit }}</h3>
+<p>Worksheet #{{ result.work_id }} · Assignment reason · {{ result.work.reason }}</p>
+{% include "result_changes.html" with changes=result.changes %}
+{% if result.number > 1 and not result.changes %}<p>The recorded result fields and evidence digest match the previous submission.</p>{% endif %}
+{% if result.review %}<p><strong>{{ result.review.approved|yesno:"Approved,Returned for correction" }}</strong> · {{ result.review.reviewer.user.get_username }} · {{ result.review.at|date:"d M Y H:i:s" }} EAT</p><p>{{ result.review.reason }}</p>{% else %}<p>No technical review recorded.</p>{% endif %}
+{% if result.certificate %}{% with cert=result.certificate %}
+<p><strong>Certificate {{ cert.pk }}</strong> · {{ cert.signer.user.get_username }} · {{ cert.issued|date:"d M Y H:i:s" }} EAT</p>
+<p>{{ cert.reason }}</p>
+{% if cert.previous_id %}<p>Amends {{ cert.previous_id }}</p>{% endif %}
+{% if cert.replacement %}<p>Replaced by {{ cert.replacement.pk }}</p>{% endif %}
+{% if cert.withdrawal %}<p>Withdrawn · {{ cert.withdrawal.reason }}</p>{% endif %}
+{% if cert.impacts.exists %}<p>Impact assessment required</p>{% endif %}
+{% endwith %}{% endif %}
+</article>
+{% endfor %}
+{% endblock %}

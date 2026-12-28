@@ -2,6 +2,10 @@
 
 See the [release and operations guide](docs/assurance.md) for CI, staging, account controls, browser tests, monitoring, backup and rollback. The current Python dependency advisory blocks artifact promotion.
 
+## Audit Trail
+
+Sign in and open **Audit Trail**. Search by action or use **#** followed by an event number. Supervisors and Quality can open **Result history**, find a lab ID, compare submissions and select **Check integrity**. Use **Integrity alerts** to investigate blocked submissions and failed checks. See [audit access and investigation](docs/quality-controls.md#audit-trail) for scope and limitations.
+
 ## Quality Reviews
 
 Sign in and select **Quality Reviews**. Open a topic to find relevant forms or download a checklist. Supervisors and Quality can record assessments. See [scope, controls and acceptance checks](docs/quality-controls.md) before reviewing the register or upgrading.

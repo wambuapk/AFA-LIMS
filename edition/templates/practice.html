@@ -11,7 +11,7 @@
 <span><b>{{ item.sampling.identifier }} · {{ item.sampling.commodity }}</b><small>{{ item.sampling.service|default:"Test type pending" }} · {{ item.lab_id|default:"Awaiting receipt" }}</small></span>
 <span>{{ item.status }} {% include 'icon.html' with icon='chevron-right' %}</span></a>{% endfor %}
 {% endif %}
-<div class="actions"><a class="secondary" href="{% url 'disposal' %}">Sample disposal and retention periods</a></div>
+<div class="actions"><a class="secondary" href="{% url 'audit_trail' %}">Audit Trail</a><a class="secondary" href="{% url 'disposal' %}">Sample disposal and retention periods</a></div>
 <h2>What gets recorded</h2>
 <p>Choose a stage to edit a standalone draft or download its Excel form. Use Start sampling to follow all seven stages. Stage 4 includes assignment, quality checks and result entry.</p>
 <div class="stageCards">

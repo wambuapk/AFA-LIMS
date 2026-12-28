@@ -89,7 +89,42 @@ class DemoSession:
             user.is_verified = lambda: (
                 user.username in passwords() and user.email == user.username
             )
-        return self.get_response(request)
+        response = self.get_response(request)
+        # Demo identities are shared. Never query the shared event table for their history.
+        a = getattr(request, "assignment", None)
+        route = getattr(request.resolver_match, "url_name", "")
+        actions = {
+            "home": "Workspace opened",
+            "insights": "Analytics viewed",
+            "archive": "Scheduled reports opened",
+            "controls": "ICT controls opened",
+            "lab_work": "Lab work opened",
+            "iso_register": "Quality Reviews opened",
+            "register_guide": "Forms and registers opened",
+            "workflow": "Workflow viewed",
+        }
+        conflict = route in ("lab_work", "draft_editor") and response.status_code == 409
+        if a and (
+            conflict
+            or (
+                route in actions
+                and request.method == "GET"
+                and response.status_code == 200
+            )
+        ):
+            key = f"audit_{a.pk}"
+            request.session[key] = [
+                {
+                    "at": timezone.localtime().strftime("%d %b %Y, %H:%M EAT"),
+                    "action": "Stale submission blocked"
+                    if conflict
+                    else actions[route],
+                    "alert": conflict,
+                    "role": a.get_role_display(),
+                },
+                *request.session.get(key, [])[:99],
+            ]
+        return response
 
     def process_view(self, request, view, args, kwargs):
         if request.method == "POST" and request.resolver_match.url_name not in (

@@ -3,10 +3,20 @@ from functools import wraps
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.core.exceptions import PermissionDenied
 from django.db import DatabaseError, transaction
-from django.shortcuts import redirect
+from django.http import Http404
+from django.shortcuts import redirect, render
 from django.utils.cache import add_never_cache_headers, patch_vary_headers
 
-from .models import Assignment, Role
+from .models import Assignment, Role, record
+
+
+class BlockedOperation(Exception):
+    """An authenticated action that must roll back but leave an audit event."""
+
+    def __init__(self, target, action, reason, **details):
+        super().__init__(action)
+        self.target, self.action, self.reason = target, action, reason
+        self.details = details
 
 
 class Workstation:
@@ -30,6 +40,7 @@ def restricted(*roles):
     def decorate(view):
         @wraps(view)
         def check(request, *args, **kwargs):
+            a = None
             try:
                 if not request.user.is_authenticated or not request.user.is_verified():
                     return redirect("login")
@@ -51,6 +62,37 @@ def restricted(*roles):
                         raise PermissionDenied
                     request.assignment = a
                     return view(request, *args, **kwargs)
+            except (PermissionDenied, Http404):
+                if (
+                    a
+                    and request.method == "POST"
+                    and request.resolver_match.url_name == "worksheet"
+                ):
+                    # Keep the original denial and do not reveal whether the worksheet exists.
+                    record(
+                        a,
+                        a,
+                        "Worksheet submission denied",
+                        "Assignment, worksheet or authorisation check failed",
+                    )
+                raise
+            except BlockedOperation as incident:
+                # The failed operation has left its atomic block. Saving inside it
+                # would lose the alert on rollback.
+                event = record(
+                    request.assignment,
+                    incident.target,
+                    incident.action,
+                    incident.reason,
+                    route=request.resolver_match.url_name,
+                    **incident.details,
+                )
+                return render(
+                    request,
+                    "blocked_operation.html",
+                    {"event_id": event.pk},
+                    status=409,
+                )
             except DatabaseError:
                 from .views import failure
 

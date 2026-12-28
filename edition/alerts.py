@@ -7,9 +7,10 @@ from django.db.models import F, Max, Q
 from django.urls import reverse
 from django.utils import timezone
 
+from science.integrity import ALERTS
 from science.models import Work
 from staff.access import R
-from staff.models import ActivityReport, Assignment
+from staff.models import ActivityReport, Assignment, Event
 from staff.reporting import SCHEDULE, due, latest
 
 from . import disposal, insights, registers
@@ -129,6 +130,19 @@ def for_assignment(request, feed):
     from .implementation import EDITORS, latest
     from .standards import CONTROLS
 
+    if not demo and a.role in (*EDITORS, R.ICT, R.MANAGER):
+        flags = Event.objects.filter(site=a.site, action__in=ALERTS).order_by(
+            "-at", "-pk"
+        )
+        for event in flags.only("at", "action")[:30]:
+            feed.add(
+                f"integrity/{event.pk}",
+                event.action,
+                f"Review audit event #{event.pk}",
+                reverse("audit_trail") + f"?tab=alerts&q=%23{event.pk}",
+                at=event.at,
+                urgent=True,
+            )
     if a.role in (*EDITORS, R.ICT, R.MANAGER):
         for code, review in latest(request).items():
             if review.status == "gap" and review.due:

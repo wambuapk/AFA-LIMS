@@ -57,7 +57,7 @@ const registers = {
     next:["quality","Quality control"]
   },
   audit:{
-    desc:"Reconstruct the history of a case within an approved audit scope.",icon:"history",
+    desc:"Sign in to review activity and integrity alerts. Supervisors and Quality can compare submissions. Auditors need an active case grant.",icon:"history",
     action:["checks/audit","Evidence checklist","list-checks"],columns:"Case|Authority|Access expires|Evidence",
     tabs:{cases:["Granted cases","No case grants","An auditor needs an active, time-limited case grant."]},
     next:["journey","Trace the workflow"]

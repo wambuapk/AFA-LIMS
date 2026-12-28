@@ -11,6 +11,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 from staff.models import Assignment, Role, record
 
+from .integrity import ISSUED, verify_result
 from .models import Certificate, Delivery, ReportingScope, Withdrawal, Work
 from .operations import authorise, require
 from .quality import complete
@@ -120,8 +121,7 @@ def issue(a, w, reason):
     require(
         result.author_id == w.run.analyst_id and review.reviewer.role == Role.REVIEW
     )
-    with result.raw.open("rb") as stream:
-        require(sha256(stream.read()).hexdigest() == result.digest)
+    verify_result(result)
     approved = list(scopes(w).select_for_update())
     require(len(approved) == 1)
     scope = approved[0]
@@ -140,8 +140,9 @@ def issue(a, w, reason):
     record(
         a,
         cert,
-        "Certificate issued",
+        ISSUED,
         reason,
+        previous=str(previous.pk) if previous else None,
         scope=scope.pk,
         review=review.pk,
         sha256=cert.digest,

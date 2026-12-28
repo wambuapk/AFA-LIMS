@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Audit Trail{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="badge">{{ active.site.name }} · {{ active.get_role_display }}</span>
+<h1 class="registerTitle">Audit Trail</h1></div>
+{% if active.role == 'analyse' or active.role == 'supervise' or active.role == 'quality' %}<a class="secondary" href="{% url 'lab_work' %}">Lab work</a>{% endif %}</div>
+{% if demo %}<p>Practice history is private to this session and clears at sign-out. The latest 100 page visits and conflicts appear alongside saved practice entries.</p>
+{% elif oversight %}<p>Review laboratory activity, compare submissions and check original evidence for this site. Times are in East Africa Time.</p>
+{% elif redacted %}<p>Your activity and site integrity alerts. Laboratory results and case details are restricted.</p>
+{% else %}<p>Activity recorded under your current assignment. Ask Quality to investigate a concern using the event number.</p>{% endif %}
+<nav class="staffnav auditTabs" aria-label="Audit sections">
+{% for key,title in tabs.items %}<a href="?tab={{ key }}" {% if tab == key %}aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
+</nav>
+{% if tab == "alerts" %}<p class="notice">A blocked request or failed check needs investigation. The account shown initiated the check or request. A missing file or an outdated form can also trigger an alert.</p>{% endif %}
+{% if tab == "results" %}<p>Compare repeat submissions with the earlier version. {% if demo %}Use Lab work to practise entering and returning a result.{% else %}Open a history to check the submitted fields, original evidence and issued PDF.{% endif %}</p>{% endif %}
+<form class="tools catalogueSearch auditFilters" method="get">
+<input type="hidden" name="tab" value="{{ tab }}">
+{% for field in form %}<label>{{ field.label }}{{ field }}{{ field.errors }}</label>{% endfor %}
+<button class="primary">Filter</button><a class="textlink" href="?tab={{ tab }}">Clear</a>
+</form>
+<h2>{{ page.paginator.count }} {{ page.paginator.count|pluralize:"entry,entries" }} · Latest first</h2>
+<div class="auditList">
+{% for item in page %}
+<article class="auditItem{% if item.action in alerts or item.alert %} flagged{% endif %}">
+{% if demo %}
+<small>{{ item.at }} · {{ active.user.get_username }} · {{ item.role|default:active.get_role_display }}</small>
+<h3>{{ item.action }}</h3>
+{% if item.target %}<p>{{ item.target }}</p>{% endif %}
+{% if item.reason %}<p>{{ item.reason }}</p>{% endif %}
+{% include "result_changes.html" with changes=item.changes %}
+{% if item.url %}<a href="{{ item.url }}" class="textlink">Open practice record</a>{% endif %}
+{% elif tab == 'results' %}
+<small>{{ item.submitted|date:"d M Y H:i:s" }} EAT · {{ item.author.user.get_username }}</small>
+<h3>{{ item.work.receipt.sample.service }} · {{ item.work.receipt.sample.identifier }}</h3>
+<p>Lab ID {{ item.work.receipt.lab_id }} · Result #{{ item.pk }}</p>
+<a class="textlink" href="{% url 'result_history' item.work.receipt.lab_id %}">View result history {% include "icon.html" with icon="arrow-right" %}</a>
+{% else %}
+<small>#{{ item.pk }} · {{ item.at|date:"d M Y H:i:s" }} EAT · {% if active.role != 'manage' %}{{ item.actor.get_username }} · {% endif %}{{ item.role_label }}</small>
+<h3>{{ item.action }}</h3>
+{% if not redacted %}<p>{{ item.target }}</p>{% endif %}
+{% if item.action in alerts %}<p>{{ item.reason }}</p>
+{% if oversight and item.evidence.fields %}<p>Fields in request · {{ item.evidence.fields|join:", " }}</p>{% endif %}
+{% elif item.assignment_id == active.pk and not redacted and item.reason %}<p>{{ item.reason }}</p>{% endif %}
+{% if item.lab %}<a class="textlink" href="{% url 'result_history' item.lab %}">View result history {% include "icon.html" with icon="arrow-right" %}</a>{% endif %}
+{% endif %}
+</article>
+{% empty %}<div class="empty"><span class="tile">{% include "icon.html" with icon="history" %}</span>
+<h3>{% if tab == "alerts" %}No matching alerts{% elif tab == "results" %}No matching results{% else %}No matching activity{% endif %}</h3>
+<p>Only records within your access and selected dates appear here.</p></div>{% endfor %}
+</div>
+{% if page.has_other_pages %}<div class="formfoot">
+{% if page.has_previous %}<a class="secondary" href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a class="secondary" href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+</div>{% endif %}
+{% endblock %}

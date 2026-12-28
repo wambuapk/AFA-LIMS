@@ -175,6 +175,10 @@ def navigation(request):
             links = [link for link in links if link[0] != "home"]
         if a.role != R.CLIENT:
             links.append(("iso_register", "Quality Reviews", "shield-check"))
+        if a.role not in (R.CLIENT, R.AUDIT):
+            links.append(("audit_trail", "Audit Trail", "history"))
+        if current in ("result_history", "verify_result"):
+            current = "audit_trail"
     tier = (
         "Management"
         if a and a.role == R.MANAGER
