@@ -127,15 +127,16 @@ def for_assignment(request, feed):
     a = feed.assignment
     demo = getattr(settings, "DEMO_ONLY", False)
     from .implementation import EDITORS, latest
+    from .standards import CONTROLS
 
     if a.role in (*EDITORS, R.ICT, R.MANAGER):
         for code, review in latest(request).items():
             if review.status == "gap" and review.due:
                 feed.add(
                     f"iso/{code}/{review.version}",
-                    "ISO 17025 action required",
-                    f"Clause {code} · Check the implementation register.",
-                    reverse("iso_register") + "?clause=" + code,
+                    "Quality action required",
+                    CONTROLS[code][0],
+                    reverse("iso_register") + "?topic=" + code,
                     due=review.due,
                     urgent=True,
                 )

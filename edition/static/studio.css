@@ -517,6 +517,7 @@ body[data-mode=staff] .biMetrics{grid-template-columns:repeat(4,minmax(0,1fr));g
 .entryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
 .entryGrid .field,.catalogueSearch label,.catalogueSearch select,.catalogueSearch input{min-width:0;max-width:100%}
 .registerGuide>div{display:grid;grid-template-columns:130px minmax(0,1.2fr) minmax(0,1fr);gap:12px;padding:15px 0;align-items:center;border-bottom:1px solid var(--line)}
+.isoLinks{display:block;margin:5px 0;line-height:1.6}
 .registerGuide span{color:var(--muted);font-size:13px}
 .regRow .biLine{margin-bottom:4px}
 @media(max-width:740px){

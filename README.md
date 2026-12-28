@@ -2,9 +2,9 @@
 
 See the [release and operations guide](docs/assurance.md) for CI, staging, account controls, browser tests, monitoring, backup and rollback. The current Python dependency advisory blocks artifact promotion.
 
-## ISO/IEC 17025:2017
+## Quality Reviews
 
-Sign in and select **ISO 17025**. Open a topic to find relevant forms or download a checklist. Supervisors and Quality can record assessments. See [scope, controls and acceptance checks](docs/iso-17025.md) before reviewing the register or upgrading.
+Sign in and select **Quality Reviews**. Open a topic to find relevant forms or download a checklist. Supervisors and Quality can record assessments. See [scope, controls and acceptance checks](docs/quality-controls.md) before reviewing the register or upgrading.
 
 ## Notifications
 

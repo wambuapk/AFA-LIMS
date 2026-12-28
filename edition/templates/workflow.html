@@ -2,7 +2,7 @@
 {% block title %}Laboratory workflow{% endblock %}
 {% block content %}
 <div class="pagehead"><h1>Laboratory workflow</h1><a class="primary" href="{% url 'lab_work' %}">{% include "icon.html" with icon="clipboard-pen" %} Open lab work</a></div>
-<p>Follow the seven stages from sampling to disposal. Your role is highlighted below. See the <a href="{% url 'iso_register' %}?section=7">ISO/IEC 17025:2017 process checks</a>.</p>
+<p>Follow the seven stages from sampling to disposal. Your role is highlighted below. See the <a href="{% url 'iso_register' %}?section=7">laboratory process checks</a>.</p>
 <ol class="labFlow">
 {% for label,icon,owner,description in steps %}
 <li id="{{ label|slugify }}" {% if label == own_stage %}class="ownStep"{% endif %}>

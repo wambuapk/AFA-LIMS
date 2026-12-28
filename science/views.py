@@ -252,7 +252,8 @@ def worksheet(request, pk):
             authorise(a, w)
             if form.cleaned_data["approved"] and not complete(w.result):
                 form.add_error(
-                    "approved", "Incomplete technical evidence. Return for correction."
+                    "approved",
+                    "Check technical evidence, work times and calibration coverage. Return for correction.",
                 )
                 return render(request, "evidence.html", {"w": w, "form": form})
             require(w.result.author.user_id != a.user_id)

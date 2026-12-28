@@ -1,2 +1,4 @@
 {% load journey %}
-{% if form_code|clauses %}<p class="isoLinks">ISO/IEC 17025:2017 · {% for ref in form_code|clauses %}<a href="{% url 'iso_register' %}?clause={{ ref }}">§ {{ ref }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{% with topics=form_code|quality_topics %}
+{% if topics %}<small class="isoLinks">Quality checks · {% for code,title in topics %}<a href="{% url 'iso_register' %}?topic={{ code }}">{{ title }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</small>{% endif %}
+{% endwith %}

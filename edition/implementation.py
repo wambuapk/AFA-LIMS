@@ -1,4 +1,4 @@
-"""Internal ISO implementation register. Scope evidence stays within the site."""
+"""Laboratory quality reviews. Scope evidence stays within the site."""
 
 from datetime import date, datetime, timedelta
 from io import BytesIO
@@ -23,7 +23,7 @@ from staff.models import record
 from .drafts import READERS, ROLE_STEPS
 from .form_library import TITLES
 from .offline import XLSX, text_cell
-from .standards import CONTROLS, FORM_MAP, SECTIONS, STANDARD
+from .standards import CONTROLS, FORM_MAP, SECTIONS
 
 STAFF = tuple(r for r in R if r != R.CLIENT)
 EDITORS = (R.QUALITY, R.SUPERVISOR)
@@ -144,7 +144,7 @@ def save_review(request, form, clause, version):
         record(
             a,
             item,
-            "Clause assessment saved",
+            "Quality assessment saved",
             clause=clause,
             version=version,
             status=item.status,
@@ -155,10 +155,10 @@ def save_review(request, form, clause, version):
 def export(rows, site, demo):
     wb = Workbook()
     ws = wb.active
-    ws.title = "Implementation register"
+    ws.title = "Quality Reviews"
     ws.freeze_panes = "B4"
     headers = [
-        "Clause",
+        "Area",
         "Subject",
         "AFA manual",
         "Review prompt",
@@ -175,7 +175,7 @@ def export(rows, site, demo):
         ws,
         1,
         1,
-        f"{site} · {STANDARD} · {'Practice' if demo else 'Internal'} · {timezone.localdate()} EAT",
+        f"{site} · Quality Reviews · {'Practice' if demo else 'Internal'} · {timezone.localdate()} EAT",
         "105D47",
         "FFFFFF",
         True,
@@ -185,14 +185,14 @@ def export(rows, site, demo):
         ws,
         2,
         1,
-        "Working copy for review. Complete the blank reference columns offline. Keep in approved storage. No accreditation claim.",
+        "Working copy for review. Complete the blank reference columns offline. Keep in approved storage. Reconcile with the online record.",
     )
-    for i, width in enumerate([13, 32, 18, 58, 25, 18, 28, 23, 32, 46], 1):
+    for i, width in enumerate([28, 32, 18, 58, 25, 18, 28, 23, 32, 46], 1):
         ws.column_dimensions[get_column_letter(i)].width = width
         text_cell(ws, 3, i, headers[i - 1], "245347", "FFFFFF", True)
     for i, row in enumerate(rows, 4):
         for j, key in enumerate(
-            ("code", "title", "manual", "prompt", "label", "due"), 1
+            ("area", "title", "manual", "prompt", "label", "due"), 1
         ):
             text_cell(ws, i, j, row[key])
         ws.row_dimensions[i].height = 60
@@ -204,8 +204,19 @@ def export(rows, site, demo):
     return HttpResponse(
         stream.getvalue(),
         content_type=XLSX,
-        headers={"Content-Disposition": 'attachment; filename="ISO-17025-review.xlsx"'},
+        headers={"Content-Disposition": 'attachment; filename="Quality-Reviews.xlsx"'},
     )
+
+
+@restricted(*STAFF)
+@require_http_methods(["GET", "HEAD"])
+def legacy_register(request):
+    """Keep saved links working without exposing the retired path in navigation."""
+    params = request.GET.copy()
+    if "clause" in params:
+        params["topic"] = params["clause"]
+        del params["clause"]
+    return redirect(reverse("iso_register", query=params))
 
 
 @sensitive_post_parameters()
@@ -213,7 +224,7 @@ def export(rows, site, demo):
 @require_http_methods(["GET", "POST"])
 def register(request):
     a = request.assignment
-    selected = request.GET.get("clause", "")
+    selected = request.GET.get("topic", "")
     section = request.GET.get("section", "")
     state = request.GET.get("state", "")
     if (
@@ -232,13 +243,13 @@ def register(request):
         form = Assessment(request.POST)
         if request.POST.get("version") != str(version):
             form.add_error(
-                None, "This assessment has changed. Reopen the clause before saving."
+                None, "This assessment has changed. Reopen the topic before saving."
             )
         elif form.is_valid() and save_review(request, form, selected, version + 1):
             messages.success(
                 request, "Assessment saved. Previous versions remain in the history."
             )
-            return redirect(reverse("iso_register") + "?clause=" + selected)
+            return redirect(reverse("iso_register") + "?topic=" + selected)
     elif allowed and selected:
         form = Assessment()
     current = latest(request)
@@ -263,6 +274,7 @@ def register(request):
         rows.append(
             {
                 "code": code,
+                "area": SECTIONS[code[0]],
                 "title": title,
                 "manual": manual,
                 "prompt": prompt,

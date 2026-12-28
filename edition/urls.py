@@ -17,7 +17,8 @@ from . import (
 urlpatterns = [
     path("", views.welcome, name="welcome"),
     path("sign-in/", accounts.login, name="login"),
-    path("iso-17025/", implementation.register, name="iso_register"),
+    path("quality-reviews/", implementation.register, name="iso_register"),
+    path("iso-17025/", implementation.legacy_register, name="legacy_reviews"),
     path("insights/", insights.insights, name="insights"),
     path("scheduled/", insights.archive, name="archive"),
     path("ict/reset/<int:pk>/", access_control.recovery, name="recovery"),

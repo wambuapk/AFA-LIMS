@@ -1,12 +1,12 @@
-# ISO/IEC 17025:2017 in Malaba LIMS
+# Laboratory quality controls
 
-The register uses the user-supplied AFA Laboratory Quality Management System Manual, authority-wide controlled draft, November 2026, sections 15 and 33–33.1. The supplied food safety SOPs and form index informed the links to the laboratory registers. Check the [ISO catalogue entry](https://www.iso.org/standard/66912.html) and use AFA's controlled copy of the standard for formal assessment.
+The register uses the user-supplied AFA Laboratory Quality Management System Manual, authority-wide controlled draft, November 2026, sections 15 and 33–33.1. The supplied food safety SOPs and form index informed the links to the laboratory registers. Use AFA's controlled copy of the standard for formal assessment.
 
 The 29 topics cover sections 4–8 at a summary level. Local prompts do not reproduce the standard. The register is an aid for the laboratory's gap assessment. No compliance percentage, grant of authority, validation or accreditation follows from recording evidence. Review subclauses and scope exceptions separately against the controlled requirements. AFA must confirm the management system option, obligations, personnel, controls and accredited scope for each site.
 
 ## Use the register
 
-Open **ISO 17025** in the signed-in workspace. Filter by section and, where available, assessment status. Open a topic for the manual reference and forms allowed by the current assignment. Download the filtered Excel checklist for offline review. It includes prompts and permitted status information. The owner, evidence and action columns are intentionally blank to protect internal records. Store completed copies in approved storage and reconcile manually. All 21 supplied forms, plus the supporting registers and workflow drafts, have clause references in the online editor and on both visible Excel tabs.
+Open **Quality Reviews** in the signed-in workspace. Filter by section and, where available, assessment status. Open a topic for the manual reference and forms allowed by the current assignment. Download the filtered Excel checklist for offline review. It includes prompts and permitted status information. The owner, evidence and action columns are intentionally blank to protect internal records. Store completed copies in approved storage and reconcile manually. All 21 supplied forms, plus the supporting registers and workflow drafts, show related quality topics in the online editor and on both visible Excel tabs.
 
 | Assignment | Access |
 | --- | --- |
@@ -28,7 +28,7 @@ Staff revisions retain the assignment, site, version and server timestamp. Postg
 | 6 | Method and competence grants, lot validity, equipment status and calibration records | Provider scope, traceability chain, applicable calibration interval and return-to-use decisions |
 | 7.1–7.4 | Sampling includes agreement review and plan or custody references. Receipt, decisions, transfers, retention and disposal keep their existing order. | Review capability and agreements before sampling. Verify original plan, exceptions, retention periods and disposal authority. |
 | 7.5–7.7 | New analytical submissions require a reference for environmental and traceability records, uncertainty wording or a justified exclusion, a reporting basis and original evidence. | Validate methods, environmental records, uncertainty budgets, QC, proficiency testing and calculations. |
-| 7.8 | Result-only submissions exclude statement fields. Conformity submissions require a specification, decision rule and wording. Release requires one current matching approved scope. | Confirm customer agreement or legal authority, wording, limits, uncertainty treatment, referrals and report layout. LIMS does not compute conformity. |
+| 7.8 | Result-only submissions exclude statement fields. Conformity submissions require a specification, decision rule and wording. Review and release both require the work times to be in sequence and calibration to cover completion. Release requires one current matching approved scope. Each new certificate has its identifier and page number on every page and an end marker. | Confirm customer agreement or legal authority, wording, limits, uncertainty treatment, referrals and report layout. LIMS does not compute conformity. |
 | 7.9–7.11 | Complaint review prompts, nonconformity and impact records, history and ICT assessments | Restricted complaint file, independent outcome, resumption authority, system validation and backup/restore evidence |
 | 8 | Versioned implementation records, corrective action, audit and review prompts, management visibility | Controlled procedures, risk and improvement records, independent audits, meeting minutes, actions and follow-up |
 

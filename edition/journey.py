@@ -96,7 +96,7 @@ def chronology(sample):
 
 
 @register.filter
-def clauses(key):
-    from .standards import FORM_MAP
+def quality_topics(key):
+    from .standards import review_topics
 
-    return FORM_MAP.get(key, "").split()
+    return review_topics(key)

@@ -174,7 +174,7 @@ def navigation(request):
         elif a.role == R.MANAGER:
             links = [link for link in links if link[0] != "home"]
         if a.role != R.CLIENT:
-            links.append(("iso_register", "ISO 17025", "shield-check"))
+            links.append(("iso_register", "Quality Reviews", "shield-check"))
     tier = (
         "Management"
         if a and a.role == R.MANAGER

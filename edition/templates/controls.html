@@ -6,7 +6,7 @@
 <form method="post">{% csrf_token %}<input type="hidden" name="context" value="{{ active.pk }}"><button class="primary" name="action" value="retry">{% include 'icon.html' with icon='refresh-cw' %} Retry missing reports</button></form></div>
 <p>Rechecks due periods at this laboratory. Existing reports stay frozen.</p>
 {% include "schedule.html" %}</section>
-<p><a href="{% url 'iso_register' %}?clause=7.11">ISO 17025 · LIMS validation and data controls</a></p><h2>Staff access</h2>
+<p><a href="{% url 'iso_register' %}?topic=7.11">LIMS validation and data controls</a></p><h2>Staff access</h2>
 <p>Only named assignments at this site appear here. Verify identity and obtain a documented reference before making any changes. A revoked assignment requires new approval.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Staff access">
 <table><thead><tr><th>AFA email</th><th>Role</th><th>Expires · EAT</th><th>Access control</th></tr></thead>

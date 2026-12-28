@@ -25,7 +25,7 @@ Before an upgrade quiesce writes and external delivery, preserve versioned appli
 
 | Control | Proposed mapping and remaining validation |
 |---|---|
-| Competence, equipment, traceability and providers | ISO/IEC 17025:2017 clauses 6.2–6.6. Verify matrix-specific evidence, calibration chains, uncertainty, provider approval and return to use. |
+| Competence, equipment, traceability and providers | Clauses 6.2–6.6. Verify matrix-specific evidence, calibration chains, uncertainty, provider approval and return to use. |
 | Request, custody and technical records | Clauses 7.1–7.5. Confirm collection authority, receipt exceptions, transfers, storage, sample integrity and reconstruction. |
 | Results, QC and reporting | Clauses 7.6–7.8 and 7.10–7.11. Validate approved calculations, impact holds, decision rules, issue, amendments and system controls. |
 | Complaints, documents, CAPA, audit and management | Clauses 7.9 and 8.3–8.9. Approve templates, retention, effectiveness evidence and review. |

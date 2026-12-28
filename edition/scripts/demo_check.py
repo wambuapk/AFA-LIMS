@@ -20,6 +20,7 @@ failures = []
 
 
 def check(page):
+    assert "17025" not in page.locator("body").inner_text()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.url
     page.evaluate(axe)
     issues = page.evaluate(
@@ -29,18 +30,22 @@ def check(page):
         failures.append((page.url, issues))
 
 
-def check_iso(page, label, landing):
-    url = base + "iso-17025/"
+def check_quality_reviews(page, label, landing):
+    url = base + "quality-reviews/"
     assert (
         page.locator("[data-section=iso_register]")
         .first.get_attribute("href")
-        .endswith("iso-17025/")
+        .endswith("quality-reviews/")
     )
+    page.goto(base + "iso-17025/?clause=7.11")
+    page.wait_for_url(url + "?topic=7.11")
+    assert page.locator(".isoRow h2").inner_text() == "Data and systems"
     page.goto(url)
+    assert page.locator("h1").inner_text() == "Quality Reviews"
     assert page.locator(".isoRow").count() == (1 if label == "ICT" else 29)
     check(page)
     if label == "ICT":
-        assert page.request.get(url + "?clause=7.3").status == 403
+        assert page.request.get(url + "?topic=7.3").status == 403
     else:
         page.select_option("[name=section]", "7")
         page.click(".catalogueSearch button")
@@ -48,7 +53,8 @@ def check_iso(page, label, landing):
     with page.expect_download() as event:
         page.get_by_text("Download checklist").click()
     assert event.value.path().read_bytes().startswith(b"PK")
-    page.get_by_text("View clause 7.11", exact=True).click()
+    assert event.value.suggested_filename == "Quality-Reviews.xlsx"
+    page.get_by_role("link", name="View topic · Data and systems").click()
     check(page)
     if label in ("Supervisor", "ICT"):
         page.click(".isoAssessment button")
@@ -57,10 +63,11 @@ def check_iso(page, label, landing):
     else:
         assert page.locator(".isoAssessment").count() == 0
     if label == "Analyst":
-        page.goto(url + "?clause=7.6")
+        page.goto(url + "?topic=7.6")
         page.locator('.isoRow a[href$="work-analysis/"]').click()
         page.wait_for_selector("#id_uncertainty")
-        assert page.locator(".isoLinks").count() == 1
+        page.locator(".isoLinks").get_by_text("Measurement uncertainty").click()
+        page.wait_for_url(url + "?topic=7.6")
     page.goto(base + landing)
 
 
@@ -239,7 +246,7 @@ with sync_playwright() as p:
         page.click("#themeToggle")
         check(page)
         check_notifications(page, label, landing)
-        check_iso(page, label, landing)
+        check_quality_reviews(page, label, landing)
         if label in ("Analyst", "Supervisor"):
             assert page.locator(".journey h2").inner_text() == "Laboratory Workflow"
             assert (

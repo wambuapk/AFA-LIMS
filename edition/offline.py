@@ -11,7 +11,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from .form_library import TITLES, WorkingCopy
-from .standards import FORM_MAP, STANDARD
+from .standards import review_topics
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -32,6 +32,7 @@ def text_cell(
 
 def workbook(key, site, values=None):
     form = WorkingCopy(key)
+    topics = ", ".join(title for _, title in review_topics(key))
     fields = list(form.fields.items())
     wb = Workbook()
     sheet = wb.active
@@ -52,7 +53,7 @@ def workbook(key, site, values=None):
         for row, caption in enumerate(
             (
                 f"{site}   /   {TITLES[key]}",
-                f"INTERNAL · Unsigned working copy · {STANDARD} · {FORM_MAP[key]} · "
+                f"INTERNAL · Unsigned working copy · {topics} · "
                 + timezone.localtime().strftime("%d %b %Y, %H:%M EAT"),
                 (
                     "Fill the blue cells below. Use Register for multiple entries."
@@ -74,7 +75,7 @@ def workbook(key, site, values=None):
                 row == 1,
                 14 if row == 1 else 10,
             )
-            ws.row_dimensions[row].height = 38 if row == 1 else 29
+            ws.row_dimensions[row].height = {1: 38, 2: 52, 3: 29}[row]
         ws.row_dimensions[4].height = 40
     sheet.column_dimensions["A"].width = 43
     sheet.column_dimensions["B"].width = 60

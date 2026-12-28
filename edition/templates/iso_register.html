@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}ISO/IEC 17025:2017{% endblock %}
+{% block title %}Quality Reviews{% endblock %}
 {% block content %}
 <div class="pagehead">
 <div><span class="badge">{{ active.site.name }} · Quality management</span>
-<h1 class="registerTitle">ISO/IEC 17025:2017</h1></div>
+<h1 class="registerTitle">Quality Reviews</h1></div>
 <a class="secondary" href="?{{ download }}">{% include "icon.html" with icon="download" %} Download checklist</a></div>
-<p>Use the AFA draft quality manual, section 33, to locate the records for each topic. Verify requirements against the controlled standard and approved laboratory scope. This register does not establish accreditation.</p>
+<p>Use the approved laboratory scope and current procedures to review each topic. The manual references follow the AFA draft quality manual.</p>
 {% if selected %}<a class="textlink" href="{% url 'iso_register' %}">{% include 'icon.html' with icon='arrow-left' %} All topics</a>
 {% else %}
 {% if can_monitor %}
@@ -17,14 +17,14 @@
 </div>{% endif %}
 {% if active.role == 'ict' %}<p>Your workspace covers data and information systems.</p>{% else %}
 <form class="tools catalogueSearch" method="get">
-<label>Section<select name="section"><option value="">All sections</option>{% for code,name in sections.items %}<option value="{{ code }}" {% if section == code %}selected{% endif %}>{{ code }} · {{ name }}</option>{% endfor %}</select></label>
+<label>Section<select name="section"><option value="">All sections</option>{% for code,name in sections.items %}<option value="{{ code }}" {% if section == code %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
 {% if can_monitor %}<label>Review status<select name="state"><option value="">All statuses</option>{% for key,name in states.items %}<option value="{{ key }}" {% if state == key %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}
 <button class="secondary">Filter</button>{% if state or section %}<a href="?">Clear</a>{% endif %}</form>
 {% endif %}{% endif %}
 {% for row in rows %}
 <article class="panel isoRow">
 <div class="pagehead">
-<div><small>AFA manual § {{ row.manual }}</small><h2>{{ row.code }} · {{ row.title }}</h2></div>
+<div><small>AFA manual § {{ row.manual }}</small><h2>{{ row.title }}</h2></div>
 {% if can_monitor %}<span class="badge">{{ row.label }}{% if row.due %} · {% if row.due < today %}Overdue{% else %}Due{% endif %} {{ row.due|date:"d M Y" }}{% endif %}</span>{% endif %}
 </div>
 <p>{{ row.prompt }}</p>
@@ -32,7 +32,7 @@
 {% if row.related %}<h3>Related forms</h3>
 {% for key,title in row.related %}<p><a href="{% url 'draft_editor' key %}">{{ title }}</a></p>{% endfor %}{% endif %}
 {% if active.role == "quality" and row.status == "gap" %}<a class="secondary" href="{% url 'capa' %}">Open corrective action</a>{% endif %}
-{% else %}<a class="textlink" href="?clause={{ row.code }}">View clause {{ row.code }} {% include 'icon.html' with icon='arrow-right' %}</a>{% endif %}
+{% else %}<a class="textlink" href="?topic={{ row.code }}" aria-label="View topic · {{ row.title }}">View topic {% include 'icon.html' with icon='arrow-right' %}</a>{% endif %}
 </article>
 {% empty %}<p>No topics match these filters. <a href="{% url 'iso_register' %}">Show all topics</a></p>{% endfor %}
 {% if form %}

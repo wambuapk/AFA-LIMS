@@ -32,7 +32,6 @@ from .register_forms import (
     ReferenceForm,
 )
 from .register_sources import REFERENCE_TYPES, SOURCES, source_key
-from .standards import FORM_MAP
 
 READERS = (R.ANALYST, R.SUPERVISOR, R.QUALITY)
 REGISTERS = {
@@ -438,7 +437,6 @@ def guide(request):
             state,
             destinations.get(key),
             ALIASES.get(source_key(code, key), code),
-            FORM_MAP[ALIASES.get(source_key(code, key), code)],
         )
         for code, title, state, key in SOURCES
     ]

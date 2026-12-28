@@ -33,7 +33,7 @@ const registers = {
     next:["journey/5","How release works"]
   },
   quality:{
-    desc:"Check run controls, trace failures and verify corrective action. Sign in to review the ISO/IEC 17025:2017 implementation register.",icon:"shield-check",
+    desc:"Check run controls, trace failures and verify corrective action. Sign in to open Quality Reviews.",icon:"shield-check",
     action:["capa","Log a quality issue","plus"],columns:"Reference|Finding|Owner|Due date|State",
     tabs:{actions:["Corrective actions","No corrective actions","Track containment, cause, action and evidence of effectiveness."],runs:["Run checks","No run checks","Quality controls are linked to analytical runs."]},
     next:["checks/quality","Quality review checklist"]
@@ -127,12 +127,11 @@ const checks = {
     audit:["Verify the case grant and expiry","Trace sampling, receipt and custody","Check the decision and staff authority","Link raw data, method, equipment and controls","Trace peer review, issue, amendments and delivery","Identify other results affected by failures"],
     samples:["Find the expected sample and field identifier","Record the observed seal and identifier separately","Compare quantity, unit and condition","Record receipt location, time and custodian","Flag differences for a supervisor","Print and verify the laboratory label after receipt"]
 };
-const isoTopics={disposal:"7.4, 8.4",samples:"7.3, 7.4",analysis:"6.2, 6.4, 7.2, 7.5–7.7",reports:"7.8",quality:"7.10, 8.7",equipment:"6.4, 6.5",inventory:"6.4–6.6",documents:"8.3, 8.4",audit:"7.5, 7.11, 8.8"};
 function checklist(key){
     if(!Object.hasOwn(checks,key))key="samples";
     const list=checks[key];
     const target=key==="disposal"?"samples":key;
-    page.innerHTML=crumb(title(target),target)+head(key==="disposal"?"Sample disposal":key==="samples"?"Receive a sample":registers[key].action[1],`ISO/IEC 17025:2017 · ${isoTopics[key]} · Preparation only. Ticks clear when you leave this page.`,print)+
+    page.innerHTML=crumb(title(target),target)+head(key==="disposal"?"Sample disposal":key==="samples"?"Receive a sample":registers[key].action[1],`Preparation only. Ticks clear when you leave this page.`,print)+
     `<div class="panel"><progress value="0" max="${list.length}"></progress><small aria-live="polite" id="done"></small>${list.map(s=>`<label class="tick"><input type="checkbox">${s}</label>`).join("")}
     <div class="formfoot"><button class="secondary" id="resetChecks">Reset</button>${link(target,key==="samples"?"View expected arrivals":"Open register")}</div></div>`;
     function change(){

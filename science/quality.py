@@ -47,7 +47,19 @@ class TechnicalEvidence(forms.Form):
 
 def complete(result):
     data = {name: getattr(result, name) for name in TECHNICAL_FIELDS}
-    return TechnicalEvidence(data).is_valid()
+    run = result.work.run
+    # Submitted times have minute precision. Apply the same bounds at review and issue.
+    return bool(
+        TechnicalEvidence(data).is_valid()
+        and result.started
+        and result.finished
+        and run.created.replace(second=0, microsecond=0)
+        <= result.started
+        <= result.finished
+        <= result.submitted
+        <= timezone.now()
+        and calibration_covers(run, result.finished)
+    )
 
 
 def calibration_covers(run, finished):

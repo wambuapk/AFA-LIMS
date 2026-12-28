@@ -1,6 +1,5 @@
 """Local implementation prompts. References follow AFA draft QMS manual section 33."""
 
-STANDARD = "ISO/IEC 17025:2017"
 SECTIONS = {
     "4": "Impartiality and confidentiality",
     "5": "Organisation",
@@ -191,3 +190,8 @@ FORM_MAP = {
     "work-publish": "7.8",
     "work-disposal": "7.4 8.4",
 }
+
+
+def review_topics(key):
+    """Display local topic names while preserving the controlled mapping."""
+    return [(code, CONTROLS[code][0]) for code in FORM_MAP.get(key, "").split()]

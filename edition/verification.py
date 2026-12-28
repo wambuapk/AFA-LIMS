@@ -800,9 +800,59 @@ class LaboratoryStandard(TestCase):
         from openpyxl import load_workbook
 
         from edition.offline import workbook
-        from edition.standards import STANDARD
 
         wb = load_workbook(BytesIO(workbook("work-analysis", "Malaba Laboratory")))
         for sheet in ("Form", "Register"):
-            self.assertIn(STANDARD, wb[sheet]["A2"].value)
-            self.assertIn("7.6", wb[sheet]["A2"].value)
+            caption = wb[sheet]["A2"].value
+            self.assertIn("Measurement uncertainty", caption)
+            self.assertNotIn("17025", caption)
+            self.assertNotIn("7.6", caption)
+
+    @override_settings(DEMO_ONLY=True)
+    def test_quality_action_alert_and_review_history(self):
+        from types import SimpleNamespace
+
+        from edition.implementation import Assessment, entries, save_review
+        from staff.models import Assignment, Site
+        from staff.notifications import collect
+
+        assignment = Assignment(
+            pk=-1,
+            site=Site(pk=-1),
+            role=Role.SUPERVISOR,
+            ends=timezone.now() + timedelta(days=1),
+        )
+        request = SimpleNamespace(assignment=assignment, session={})
+        common = {"procedure": "Controlled procedure", "owner": "Owner reference"}
+        action = Assessment(
+            {**common, "status": "gap", "days": 0, "reason": "Review evidence"}
+        )
+        self.assertTrue(action.is_valid(), action.errors)
+        self.assertTrue(save_review(request, action, "7.6", 1))
+
+        def reminders():
+            return [
+                item
+                for item in collect(request).values()
+                if item.title == "Quality action required"
+            ]
+
+        (reminder,) = reminders()
+        self.assertEqual(reminder.category, "Due today")
+        self.assertEqual(reminder.description, "Measurement uncertainty")
+        self.assertEqual(reminder.url, reverse("iso_register") + "?topic=7.6")
+        update = Assessment(
+            {
+                **common,
+                "status": "recorded",
+                "reason": "Reviewed",
+                "evidence": "Evidence reference",
+            }
+        )
+        self.assertTrue(update.is_valid(), update.errors)
+        self.assertTrue(save_review(request, update, "7.6", 2))
+        self.assertFalse(reminders())
+        self.assertEqual(
+            [(r.version, r.status) for r in entries(request, "7.6")],
+            [(2, "recorded"), (1, "gap")],
+        )

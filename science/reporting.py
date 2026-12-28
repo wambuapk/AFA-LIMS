@@ -13,18 +13,14 @@ from staff.models import Assignment, Role, record
 
 from .models import Certificate, Delivery, ReportingScope, Withdrawal, Work
 from .operations import authorise, require
-from .quality import calibration_covers, complete
+from .quality import complete
 
 
 def scopes(w):
     s = w.receipt.sample
     now = timezone.now()
     result = w.result
-    if (
-        not complete(result)
-        or not result.finished
-        or not calibration_covers(w.run, result.finished)
-    ):
+    if not complete(result):
         return ReportingScope.objects.none()
     return (
         ReportingScope.objects.filter(
@@ -94,7 +90,20 @@ def pdf(cert, scope):
                 Spacer(1, 8),
             ]
         )
-    SimpleDocTemplate(stream).build(elements)
+    elements.append(Paragraph("End of report", styles["Heading3"]))
+
+    def identify_page(canvas, document):
+        canvas.saveState()
+        canvas.setFont("Helvetica", 9)
+        canvas.drawString(document.leftMargin, 36, f"Certificate {cert.pk}")
+        canvas.drawRightString(
+            document.pagesize[0] - document.rightMargin, 36, f"Page {document.page}"
+        )
+        canvas.restoreState()
+
+    SimpleDocTemplate(stream).build(
+        elements, onFirstPage=identify_page, onLaterPages=identify_page
+    )
     return stream.getvalue()
 
 

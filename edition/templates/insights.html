@@ -3,7 +3,7 @@
 <div class="pagehead"><div><div class="badge">{{ active.site.name }} · {% if manager %}HQ management{% else %}Laboratory{% endif %}</div>
 <h1>{% if manager %}Management overview{% else %}Laboratory analytics{% endif %}</h1>
 <p>Internal activity summary · Africa/Nairobi</p></div><a href="{% url 'archive' %}" class="primary">{% include 'icon.html' with icon='calendar-clock' %} Scheduled reports</a></div>
-<p><a href="{% url 'iso_register' %}">ISO 17025 · Review quality controls</a></p>
+<p><a href="{% url 'iso_register' %}">Quality Reviews</a></p>
 <form class="tools biFilter" method="get">{{ period.non_field_errors }}
 <input type="hidden" name="apply" value="1">
 <label>Start{{ period.start }}{{ period.start.errors }}</label>

@@ -12,7 +12,7 @@
 <a class="secondary" href="?report={{ report.pk }}&amp;format=csv">{% include 'icon.html' with icon='download' %} Download CSV</a>
 </div></div>
 <p>Generated {{ report.generated|date:"d M Y, H:i" }} EAT · Due {{ report.due|date:"d M Y, H:i" }} EAT</p>
-<p>Internal activity summary. For current quality actions, see the <a href="{% url 'iso_register' %}">ISO/IEC 17025:2017 register</a>.</p>
+<p>Internal activity summary. For current quality actions, see the <a href="{% url 'iso_register' %}">Quality Reviews page</a>.</p>
 <div class="reportMeasures">
 {% for title,measures in sections %}
 <section class="panel"><h2>{{ title }}</h2>
