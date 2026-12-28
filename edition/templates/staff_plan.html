@@ -1,0 +1,34 @@
+<template id="staffPlan">
+  <div class="tabs staffViews" role="group" aria-label="Staff planning view">
+    <button class="staffView" aria-controls="qaGuide" aria-pressed="true">By designation</button>
+    <button class="staffView" aria-controls="rosterPlan" aria-pressed="false">Roster plan</button>
+  </div>
+  {% include "qa_guide.html" %}
+  <section class="panel planning" id="rosterPlan" hidden>
+    <h2>Proposed assignments</h2>
+    <div class="notice" id="qaSelection" hidden></div>
+    <p>Use one roster row number per person. Separate multiple rows with commas. Leave unknown duties blank.</p>
+    <p class="notice">Keep names and staff IDs out of this preview. Entries stay in this tab and clear when you leave the page. Print to keep a copy.</p>
+    <div class="planRow planLabels" aria-hidden="true"><strong>Role and duties</strong><strong>Primary rows</strong><strong>Deputy rows</strong></div>
+    {% for role,task in staff_roles %}
+    <div class="planRow" data-role="{{ role.value }}">
+      <div><strong>{{ role.label }}</strong><small>{{ task }}</small></div>
+      {% for capacity in capacities %}
+      <label><span>{{ capacity }} rows</span>
+        <input type="text" autocomplete="off" spellcheck="false" maxlength="200" aria-label="{{ role.label }} {{ capacity|lower }} rows">
+        <b class="printRows"></b>
+      </label>
+      {% endfor %}
+      <small class="planWarning" id="warning-{{ role.value }}" aria-live="polite"></small>
+    </div>
+    {% endfor %}
+  </section>
+  <section class="panel">
+    <h2>Before granting access</h2>
+    <p>Confirm each person’s identity, Malaba assignment, approval reference, start and end dates, and multi-factor authentication. Deputies need their own current delegation.</p>
+    <p>For analysis, review and signing, check evidence for the service, sample type, method and instrument separately. Use three different people for each result. Hold work if independent cover is unavailable.</p>
+    <p>Keep supervised work under senior oversight. Inventory and calibration duties need limited register access. The full Quality officer role also covers corrective actions and quality controls. Grant it only for those wider duties.</p>
+    <p>Reviewing procedures is separate from reviewing individual results. The Deputy Director’s conformity certificate approval is outside the laboratory report release workflow.</p>
+    <p>Management and ICT roles grant no scientific authority. Leave roles unassigned if duties or approvals are unclear.</p>
+  </section>
+</template>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Worksheet · {{ w.receipt.lab_id }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="badge">{{ active.get_role_display }}</span>
+<h1 class="registerTitle">{{ w.receipt.sample.service }}</h1><p>{{ w.receipt.sample.commodity }} · Lab ID {{ w.receipt.lab_id }}</p></div>
+<a class="secondary" href="{% url 'lab_work' %}">Lab work</a></div>
+<div class="reportMeasures">
+<section class="panel"><h2>Sample and receipt</h2>
+<div class="biLine">Sample lot<strong>{{ w.receipt.sample.lot }}</strong></div>
+<div class="biLine">Received<strong>{{ w.receipt.received|date:"d M Y H:i" }} EAT</strong></div>
+<div class="biLine">Quantity<strong>{{ w.receipt.quantity }} {{ w.receipt.unit }}</strong></div>
+<div class="biLine">Disposition<strong>{{ w.receipt.status }}</strong></div>
+<p>{{ w.receipt.decision.reason }}</p>{% if w.receipt.differences %}<p>Differences · {{ w.receipt.differences|join:", " }}</p>{% endif %}</section>
+<section class="panel"><h2>Assigned resources</h2>
+<div class="biLine">Run<strong>{{ w.run_id }}</strong></div>
+<div class="biLine">Method<strong>{{ w.run.method.code }} · {{ w.run.method.version }}</strong></div>
+<div class="biLine">Equipment<strong>{{ w.run.instrument.code }} · {{ w.run.instrument.version }}</strong></div>
+{% with calibration=w.run.calibration_at_assignment %}
+<div class="biLine">Calibration at assignment<strong>{% if calibration %}{{ calibration.reference }} · {{ calibration.get_outcome_display }}{% else %}No entry on file at assignment{% endif %}</strong></div>
+{% if calibration %}<small>Performed {{ calibration.date|date:"d M Y" }} · Next due {{ calibration.next_due|date:"d M Y" }}</small>{% endif %}
+{% endwith %}
+<div class="biLine">Material and lot<strong>{{ w.run.lot.code }} · {{ w.run.lot.version }}</strong></div>
+<p>{{ w.reason }}</p></section></div>
+{% include "iso_links.html" with form_code="work-analysis" %}
+<h2>Quality evidence</h2>
+{% for c in w.run.checks.all %}<p>{{ c.at|date:"d M Y H:i" }} EAT · {{ c.passed|yesno:"Pass,Critical failure" }} · {{ c.reason }}</p>{% empty %}<p>Waiting for a quality check.</p>{% endfor %}
+{% if w.result %}
+<section class="panel"><h2>Submitted result</h2>
+<p>{{ w.result.observation }}</p>{% include "technical_evidence.html" with result=w.result %}
+<strong>{{ w.result.qualifier }} {{ w.result.value }} {{ w.result.unit }}</strong>
+<p>Calculation version · {{ w.result.calculation_version }}</p>
+{% if w.result.started %}<p>{{ w.result.started|date:"d M Y H:i" }} – {{ w.result.finished|date:"d M Y H:i" }} EAT</p>{% endif %}
+{% if w.result.deviation %}<p>Exception · {{ w.result.deviation }}</p>{% endif %}
+<a href="{% url 'raw_evidence' w.pk %}">Download original evidence</a><small>SHA-256 · {{ w.result.digest }}</small>
+{% if w.result.review %}<h3>{{ w.result.review.approved|yesno:"Technical review approved,Returned for correction" }}</h3><p>{{ w.result.review.reason }} · {{ w.result.review.at|date:"d M Y H:i" }} EAT</p>{% endif %}</section>
+{% endif %}
+{% if w.run.held or not w.receipt.eligible or not w.run.checks.exists %}<p class="notice">Work on hold. Check receipt and quality clearance before continuing.</p>
+{% elif active.role == 'sign' and not form %}<p>Release requires a single approved reporting scope and certificate wording.</p>
+{% elif form %}<h2>{% if active.role == 'review' %}Independent review{% elif active.role == 'sign' %}Publish results in LIMS{% else %}Log analysis{% endif %}</h2>
+<form method="post" enctype="multipart/form-data" novalidate>{% include 'context.html' %}<div class="entryGrid">{% include 'fields.html' %}</div>
+<button class="primary">{% if active.role == 'review' %}Record review{% elif active.role == 'sign' %}Publish reviewed result{% else %}Submit for review{% endif %}</button></form>{% endif %}
+{% endblock %}

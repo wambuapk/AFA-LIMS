@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="actions">
+{% if library %}<a class="textlink" href="{% url 'register_guide' %}">{% include "icon.html" with icon="arrow-left" %} Register guide</a>{% endif %}
+{% if is_register %}<a class="textlink" href="{% url key %}">Open register</a>{% endif %}
+{% if is_step %}<a class="textlink" href="{% url 'lab_work' %}">Lab work</a>{% if demo %}<a class="textlink" href="{% url 'lab_work' %}?case=new">Start sampling</a>{% endif %}{% endif %}
+</div>
+<div class="pagehead registerTitle"><div><span class="badge">{% if draft %}Draft · Revision {{ draft.version }}{% else %}New draft{% endif %}</span>
+<h1>{{ title }}</h1></div>
+<div class="actions"><a class="secondary" href="{% url 'form_download' key %}">{% include "icon.html" with icon="download" %} Download blank Excel</a>
+{% if draft %}<a class="secondary" href="{% url 'form_download' key %}?edit={{ draft.series }}">Download saved draft</a>{% endif %}</div></div>
+{% include "iso_links.html" with form_code=key %}
+<p>Save a partial entry and return to edit it. The Excel workbook has a Form sheet and a Register sheet. Offline changes stay in your file.</p>
+{% if demo %}<p class="notice">Practice only. Use approved, de-identified references. Download drafts before signing out or your session expires.</p>
+{% else %}<p class="notice">Private working copy. Saving a draft does not change official records, release a report or adjust stock.</p>{% endif %}
+{% if key == "F-15" %}<p>Keep all incident details and personal information in the restricted original.</p>{% endif %}
+<form method="post" novalidate class="registerEntry draftForm" autocomplete="off">
+{% csrf_token %}<input type="hidden" name="context" value="{{ active.pk }}">
+<input type="hidden" name="series" value="{{ draft.series|default:'' }}">
+<input type="hidden" name="draft_version" value="{{ draft.version|default:0 }}">
+<fieldset><legend>{{ active.site.name }} · Working copy</legend>
+<div class="entryGrid">{% include 'fields.html' %}</div>
+{% if draft %}<label class="field">Reason for change<input required name="change_note" maxlength="240" value="{{ reason }}"></label>{% endif %}
+<div class="actions"><button class="primary">{% if draft %}Save changes{% else %}Save draft{% endif %}</button>
+{% if draft %}<a class="secondary" href="{% url 'draft_editor' key %}">New entry</a>
+{% if can_post %}<a class="secondary" href="{% url key|add:'_entry' %}?edit={{ draft.series }}">Review saved version for posting</a>{% endif %}{% endif %}</div>
+</fieldset></form>
+{% if entries %}<h2>Revision history</h2>
+{% for entry in entries %}<details class="logItem"><summary>Revision {{ entry.version }} · {{ entry.saved }}</summary><p>{{ entry.reason }}</p>
+{% for field,value in entry.fields %}<div class="biLine"><span>{{ field }}</span><strong>{{ value }}</strong></div>{% endfor %}</details>{% endfor %}{% endif %}
+{% include "draft_list.html" %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}Staff sign in{% endblock %}{% block content %}
+<section class="signin card">
+{% include "signin_cover.html" %}
+<div><h2>Staff sign in</h2>
+<p>Use your @afa.go.ke email, password and current authenticator code.</p>
+<form method="post" action="{% url 'login' %}" novalidate>{% csrf_token %}
+{% include "fields.html" %}
+<button class="primary">Sign in {% include "icon.html" with icon="arrow-right" %}</button>
+</form>
+<details><summary>Forgot your password?</summary><p>Contact ICT through the approved staff channel for an identity check and a supervised reset. Keep your authenticator code private. If you can still sign in, open My account to change your password.</p></details>
+<details><summary>First time signing in?</summary><p>Ask ICT for an account and an authenticator. For a new local installation, the authorised operator can follow the first-account instructions in the installation guide. After enrolment, wait for a fresh code.</p></details>
+</div></section>
+{% endblock %}

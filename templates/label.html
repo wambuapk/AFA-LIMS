@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block content %}<article><h1>{{ active.site.name }}</h1><b>{{ r.lab_id }}</b><br><img class="qr" src="data:image/png;base64,{{ png }}" alt="Opaque sample QR code"><br>Manual scan code · <code>{{ r.token }}</code></article>
+<button id="print" class="primary">Print label</button>{% endblock %}

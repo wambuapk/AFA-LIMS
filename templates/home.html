@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Home{% endblock %}{% block content %}
+<h1>Laboratory services</h1>
+<form class="search"><label>Search services or permitted references<input type="search" name="q" value="{{ q }}"></label><button class="primary">Search</button>{% if q %}<a href="?">Clear</a>{% endif %}</form>
+<div class="grid">{% for url,name,desc,icon in services %}<a class="card" href="{% url url %}">{% include 'icon.html' %}{{ name }}<small>{{ desc }}</small></a>{% empty %}<p>{% if q %}No matching services{% else %}No services enabled for this role{% endif %}</p>{% endfor %}</div>
+<h2>My work</h2>
+{% if work != None %}{% include 'rows.html' with rows=work %}<a href="{% url 'register' %}">Open register</a>{% else %}<p>Choose an available service to inspect your register.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjkiIGZpbGw9IiMwNzUyMjgiLz48ZyBzdHJva2U9IndoaXRlIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMi4xIj48cGF0aCBkPSJNMTUgOGgxMG0tOCAwdjlMOSAyOXEtMSAzIDIgM2gxOHEzIDAgMi0zbC04LTEyVjgiLz48cGF0aCBkPSJNMTQgMjNjNC0yIDYgMyAxMiAwIi8+PC9nPjxwYXRoIGQ9Ik0xNCAyOXE0LTYgMTItMy00IDQtMTIgMyIgZmlsbD0iI2Y3YmYzMiIvPjwvc3ZnPg==">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Workspace{% endblock %} · AFA Laboratory Information Management System</title>
+{% if offline %}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">{% endif %}
+<script src="{% static 'theme.js' %}"></script>
+<link rel="stylesheet" href="{% static 'studio.css' %}">
+{% if active %}<link rel="stylesheet" href="{% static 'notifications.css' %}">{% endif %}
+</head>
+<body data-auth-url="{% url 'login' %}" data-assignments="{% url 'switch' %}" data-account="{% url 'account' %}" data-mode="{% if offline %}offline{% elif preview %}tour{% else %}staff{% endif %}">
+{% include 'symbols.html' %}
+<a class="skip" href="#main">Skip to workspace</a>
+<div id="veil" hidden></div>
+<aside id="sidebar">
+<a href="{{ landing }}" class="brand">{% include 'brand.html' %}</a>
+<nav class="rail" aria-label="Main">
+{% for group,links in groups %}<div class="overline">{{ group }}</div>
+{% for key,label,glyph,href in links %}<a href="{{ href }}" data-section="{{ key }}" {% if key == section %}aria-current="page"{% endif %}>{% include 'icon.html' with icon=glyph %}{{ label }}</a>{% endfor %}{% endfor %}
+</nav>
+<div class="railbottom">
+{% if preview %}<button data-act="preferences">{% include 'icon.html' with icon='settings' %}Settings</button>{% endif %}
+<a href="{% if preview %}#help{% else %}{% url 'help' %}{% endif %}" data-section="help">{% include 'icon.html' with icon='circle-help' %}Help centre</a>
+{% if preview %}<button class="identity" data-act="about"><span class="avatar">{% include 'icon.html' with icon='eye' %}</span><span>Preview mode<small>Explore workspace</small></span>{% include 'icon.html' with icon='chevron-right' %}</button>
+{% elif user.is_authenticated %}<button class="identity" data-act="account"><span class="avatar">{% include 'icon.html' with icon='user-round' %}</span><span>{{ user.get_username }}<small>{{ active.get_role_display|default:"Select assignment" }}</small></span>{% include 'icon.html' with icon='chevrons-up-down' %}</button>{% endif %}
+</div></aside>
+<div class="shell">
+<header>
+<button class="iconbtn mobile" aria-label="Open navigation" data-act="menu">{% include 'icon.html' with icon='menu' %}</button>
+<button class="omni" aria-keyshortcuts="Meta+K Control+K" data-act="search">{% include 'icon.html' with icon='search' %}<span id="searchText">Search services{% if preview or can_intake %}, samples, reports{% endif %}…</span><kbd id="searchKey">Ctrl K</kbd></button>
+<div class="headerEnd">
+<button data-act="location" class="location">{% include 'icon.html' with icon='map-pin' %}{{ active.site.name|default:'Malaba Laboratory' }}{% include 'icon.html' with icon='chevron-down' %}</button>
+<i></i>
+<button type="button" id="themeToggle" class="iconbtn" aria-label="Switch theme">
+{% include 'icon.html' with icon='moon' %}{% include 'icon.html' with icon='sun' %}
+</button>
+{% if preview %}<button class="iconbtn" data-act="notifications" aria-label="Notifications">{% include 'icon.html' with icon='bell' %}</button>
+{% if role_demo %}<a class="soft" aria-label="Demo sign in" href="/demo/">{% include 'icon.html' with icon='log-in' %}<span>Demo sign in</span></a><button class="iconbtn" aria-label="Quick guide" data-act="about">{% include 'icon.html' with icon='book-open' %}</button>
+{% elif offline %}<button class="soft" aria-label="Quick guide" data-act="about">{% include 'icon.html' with icon='book-open' %}<span>Quick guide</span></button>
+{% else %}<a class="soft" aria-label="Staff sign in" href="{% url 'login' %}">{% include 'icon.html' with icon='log-in' %}<span>Staff sign in</span></a>{% endif %}
+{% else %}
+{% if active %}{% include "notification_bell.html" %}{% endif %}
+{% if user.is_authenticated %}<form class="signout" action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="soft" aria-label="Sign out">{% include 'icon.html' with icon='log-out' %}<span>Sign out</span></button></form>{% else %}<a class="soft" href="{% url 'welcome' %}">Preview</a>{% endif %}
+{% endif %}
+</div></header>
+<main tabindex="-1" id="main">
+{% if demo and active %}<div class="trainingNote"><span class="badge">Demo · {{ active.get_role_display }}</span> Isolated workspace. Use Sign out to try another role.</div>{% endif %}
+{% if not preview %}<div role="alert" id="network" hidden>Connection lost. Save unconfirmed. Check the register before retrying.</div>
+{% if user.is_authenticated %}<div id="expiry" role="alert" hidden>Session ending soon. Save your work and sign in again.</div>{% endif %}
+{% for message in messages %}<div role="status">{{ message }}</div>{% endfor %}{% endif %}
+<div{% if not preview and section != 'home' and section != 'login' %} class="card content"{% endif %}>
+{% if active and section != 'home' and not report %}<div class="breadcrumb"><a class="textlink" href="{% url 'home' %}">{% include "icon.html" with icon="arrow-left" %} Workspace</a></div>{% endif %}
+{% block content %}{% endblock %}
+</div>
+</main>
+<div id="loading" role="status" hidden>Waiting for the server. Please keep this page open.</div>
+<footer><span>AFA Laboratory Information Management System</span>
+{% if preview %}<button class="textlink" data-act="privacy">Privacy and terms</button><template id="notices">{% include "notices.html" %}</template>{% else %}<a class="textlink" href="{% url 'legal' %}">Privacy and terms</a>{% endif %}
+<span>{% include 'icon.html' with icon='clock-3' %} <time id="localTime">East Africa Time</time></span></footer>
+</div>
+<dialog id="overlay" aria-labelledby="modal-title"><div class="dialoghead"><h2 id="modal-title"></h2><button class="iconbtn" data-act="close" aria-label="Close">{% include 'icon.html' with icon='x' %}</button></div><div id="modal-body"></div></dialog>
+<script src="{% static 'studio.js' %}" defer></script>
+{% if preview %}<script src="{% static 'explore.js' %}" defer></script>{% endif %}
+</body></html>

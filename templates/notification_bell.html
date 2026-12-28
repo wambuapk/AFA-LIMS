@@ -1,0 +1,8 @@
+{% load static %}
+<a id="notificationBell" href="{% url 'notifications' %}" class="iconbtn" aria-label="Notifications" title="Notifications"
+   data-count-url="{% url 'notification_count' %}?context={{ active.pk }}">
+  {% include 'icon.html' with icon='bell' %}
+  <span class="bellBadge" aria-hidden="true" {% if not unread %}hidden{% endif %}>{% if unread %}{{ unread }}{% endif %}</span>
+</a>
+<span id="bellUpdate" class="bellAnnounce" aria-live="polite" aria-atomic="true"></span>
+<script src="{% static 'notifications.js' %}" defer></script>

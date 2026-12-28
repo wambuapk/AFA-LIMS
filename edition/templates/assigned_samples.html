@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Samples{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Samples</h1><p>Samples on your current worksheets at {{ active.site.name }}. Reception and custody details stay with authorised staff.</p></div><a class="secondary" href="{% url 'runs' %}">My worksheets</a></div>
+{% if active.role != "request" %}{% include "form_actions.html" with form_key="samples" %}{% else %}{% include "form_actions.html" with form_key="work-sampling" %}{% endif %}
+<form class="tools" method="get"><label>Laboratory ID, commodity or method<input type="search" name="q" value="{{ q }}"></label><button class="primary">Search</button><a href="{{ request.path }}">Clear</a></form>
+{% for item in page %}
+<article class="panel"><h2>{{ item.receipt.lab_id }}</h2><p>{{ item.receipt.sample.commodity }} · {{ item.run.method.code }} · Due {{ item.receipt.sample.case.due|date:"d M Y" }}</p>
+<a class="textlink" href="{% url 'worksheet' item.pk %}">Open worksheet {% include 'icon.html' with icon='arrow-right' %}</a></article>
+{% empty %}<div class="empty"><span class="tile">{% include 'icon.html' with icon='test-tubes' %}</span><h2>{% if q %}No matches{% else %}No assigned samples{% endif %}</h2><p>Only work within your current assignment and competence grants appears here.</p></div>{% endfor %}
+{% include "pages.html" %}{% endblock %}

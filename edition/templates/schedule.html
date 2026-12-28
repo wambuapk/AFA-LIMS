@@ -1,0 +1,5 @@
+<div class="scroll" tabindex="0" role="region" aria-label="Report schedule">
+<table><thead><tr><th>Schedule</th><th>Latest cycle</th><th>Next due · EAT</th></tr></thead>
+<tbody>{% for item in schedule %}<tr><td><strong>{{ item.label }}</strong><small>{{ item.note }}</small></td>
+<td>{% if item.ready %}<span class="badge">Ready</span><small>{{ item.saved.generated|date:"d M Y, H:i" }}</small>{% else %}Pending{% endif %}</td>
+<td>{{ item.next|date:"d M Y, H:i" }}</td></tr>{% endfor %}</tbody></table></div>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Scheduled reports{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Scheduled reports</h1><p>{{ active.site.name }} · 06:00 Nairobi time · Completed periods</p></div>
+<a class="primary" href="{% url 'insights' %}">{% include "icon.html" with icon="chart-no-axes-combined" %}Custom period</a></div>
+<details><summary>Report calendar and next runs</summary>{% include "schedule.html" %}</details>
+<form class="tools" method="get"><label>Frequency<select name="kind"><option value="">All schedules</option>
+{% for item in schedule %}<option value="{{ item.kind }}" {% if kind == item.kind %}selected{% endif %}>{{ item.label }}</option>{% endfor %}
+</select></label><button class="primary">Filter</button></form>
+{% if returns %}
+<div class="scroll" tabindex="0" role="region" aria-label="Internal reports">
+<table class="reportList"><thead><tr><th>Report</th><th>Reporting period</th><th>Generated · EAT</th><th>Downloads</th></tr></thead><tbody>
+{% for item in returns %}<tr><td><b>{{ item.label }}</b>
+<a class="textlink viewReport" href="?report={{ item.pk }}&amp;kind={{ kind }}&amp;page={{ returns.number }}" aria-label="View report · {{ item.label }} ending {{ item.through|date:'d M Y' }}">{% include 'icon.html' with icon='eye' %} View report</a></td><td>{{ item.start|date:"d M Y" }} – {{ item.through|date:"d M Y" }}</td>
+<td>{{ item.generated|date:"d M Y, H:i" }}<small>Due {{ item.due|date:"d M Y, H:i" }}</small></td>
+<td><div class="actions"><a href="?report={{ item.pk }}&amp;format=pdf" aria-label="{{ item.label }} {{ item.through }} PDF">PDF</a><a href="?report={{ item.pk }}&amp;format=csv" aria-label="{{ item.label }} {{ item.through }} CSV">CSV</a></div></td></tr>{% endfor %}</tbody></table></div>
+<div class="formfoot">{% if returns.has_previous %}<a href="?kind={{ kind }}&amp;page={{ returns.previous_page_number }}">Previous</a>{% endif %} Page {{ returns.number }} of {{ returns.paginator.num_pages }} {% if returns.has_next %}<a href="?kind={{ kind }}&amp;page={{ returns.next_page_number }}">Next</a>{% endif %}</div>
+{% else %}<div class="empty"><h2>No scheduled reports yet</h2><p>ICT can check the reporting service for this site.</p></div>{% endif %}
+<p>These summaries preserve the totals at generation time. Reports recovered after an outage show both the original deadline and actual generation time.</p>
+{% include "confidential.html" %}{% endblock %}

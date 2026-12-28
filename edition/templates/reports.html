@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Reports and downloads{% endblock %}{% block content %}
+<h1>Reports and downloads</h1>
+<div class="tabs">{% for k,label in report_tabs %}<a {% if status == k %}aria-current="page"{% endif %} href="?status={{ k }}&amp;q={{ q|urlencode }}">{{ label }}</a>{% endfor %}</div>
+<form class="search"><input type="hidden" name="status" value="{{ status }}"><label>Report ID or request reference<input type="search" name="q" value="{{ q }}"></label><button class="primary">Search</button><a href="?status={{ status }}">Clear</a></form>
+{% for c in page %}<article class="panel">
+{% with case=c.result.work.receipt.sample.case %}<h3><a href="{% url 'detail' case.pk %}">{{ case.reference }}</a></h3>{% endwith %}
+<p>{{ c.pk }} · Issued {{ c.issued|date:"d M Y H:i" }} EAT{% if c.previous_id %} · Amendment{% endif %}</p>
+{% if c.withdrawal %}<b>Withdrawn</b>{% elif status == 'previous' %}<b>Superseded</b>{% elif c.affected %}<b>Impact assessment required</b>{% else %}<div class="actions"><a class="primary" href="{% url 'download' c.pk %}?view=1">View published report</a><a class="secondary" href="{% url 'download' c.pk %}">{% include 'icon.html' with icon='download' %} Current issued PDF</a></div>{% endif %}
+{% for d in c.deliveries.all %}<small>{{ d.get_action_display }} · {% if d.delivered %}Delivered {{ d.delivered|date:"d M Y H:i" }} EAT{% else %}Delivery unconfirmed{% endif %}</small>{% empty %}<small>Delivery unconfirmed</small>{% endfor %}</article>
+{% empty %}<div class="empty"><span class="tile">{% include 'icon.html' with icon='file-check-2' %}</span><h3>{% if q %}No matching reports{% elif status == 'previous' %}No previous versions{% elif status == 'impacted' %}No reports under assessment{% else %}No issued reports{% endif %}</h3></div>{% endfor %}
+{% include 'pages.html' %}{% endblock %}

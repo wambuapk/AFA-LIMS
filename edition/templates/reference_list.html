@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Record index{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Record index</h1><a class="primary" href="{% url 'references_entry' %}">Catalogue a record</a></div>
+<p>{{ active.site.name }} · Quality access only. Use the controlled original for the full record and signatures.</p>
+{% include "form_actions.html" with form_key="references" %}
+<form class="tools catalogueSearch" method="get">
+<label>Record or file reference<input type="search" name="q" value="{{ q }}" maxlength="100"></label>
+<label>Form or register<select name="category"><option value="">All registers</option>{% for k,label in options %}<option value="{{ k }}" {% if category == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<button class="primary">Search</button><a href="{{ request.path }}">Clear</a>
+</form>
+{% for item in page %}<article class="panel">
+<h2>{{ item.title }}</h2>
+<p>{{ item.reference }} · Revision {{ item.version }} · {{ item.date|date:"d M Y" }}</p>
+<p>File reference {{ item.location }}</p>
+{% if item.review_due %}Review by {{ item.review_due|date:"d M Y" }} · {{ item.state }}{% endif %}
+<a class="secondary" href="{% url 'references_entry' %}?correct={{ item.pk }}">Edit as new revision</a></article>{% empty %}<div class="empty"><h2>{% if q or category %}No matching records{% else %}No records indexed{% endif %}</h2></div>{% endfor %}
+{% if page.has_other_pages %}<div class="formfoot">
+{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+Page {{ page.number }} of {{ page.paginator.num_pages }}
+{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+</div>{% endif %}
+{% endblock %}

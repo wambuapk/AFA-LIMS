@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}Quality control{% endblock %}{% block content %}
+<div class="pagehead"><h1>Quality control</h1>
+<div class="actions"><a class="primary" href="{% url 'resource_new' %}">Register a resource</a><a class="secondary" href="{% url 'capa' %}">Log a quality issue</a></div></div>
+<p>Use <a href="{% url 'equipment' %}">Equipment</a> or <a href="{% url 'stock' %}">Reagents &amp; stock</a> to register detailed profiles and review due dates.</p>
+<div class="tabs">{% for key,label in tabs %}<a {% if tab == key %}aria-current="page"{% endif %} href="?tab={{ key }}">{{ label }}</a>{% endfor %}</div>
+<form class="search"><input type="hidden" name="tab" value="{{ tab }}"><label>{% if tab == 'checks' %}Method code{% elif tab == 'actions' %}Finding{% else %}Code or version{% endif %}<input type="search" name="q" value="{{ q }}"></label><button class="secondary">Search</button><a href="?tab={{ tab }}">Clear</a></form>
+{% for r in page %}
+<article class="panel">
+{% if tab == 'checks' %}<h3>Run {{ r.pk }} · {{ r.method.code }}</h3>{% if r.held %}<p>On hold</p>{% endif %}<a href="{% url 'qc' r.pk %}">Record check</a>
+{% elif tab == 'actions' %}<h3>{{ r.finding }}</h3><p>Due {{ r.due|date:"d M Y" }} · {% if r.closed %}Closed{% else %}Open {% if r.owner.user_id != active.user_id %}<a href="{% url 'close' r.pk %}">Verify effectiveness</a>{% endif %}{% endif %}</p>
+{% else %}<h3>{{ r.code }} · {{ r.version }}</h3><p>{{ r.get_status_display }} · {% if r.until <= now %}Expired{% elif r.valid_from > now %}Not yet valid{% else %}Due {{ r.until|date:"d M Y H:i" }} EAT{% endif %}</p><p>{{ r.evidence }}</p><a href="{% url 'block' r.pk %}">Block resource</a>{% endif %}
+</article>
+{% empty %}<div class="empty"><span class="tile">{% include 'icon.html' with icon='shield-check' %}</span><h3>{% if q %}No matching records{% elif tab == 'checks' %}No runs{% elif tab == 'actions' %}No corrective actions{% else %}No resource records{% endif %}</h3></div>{% endfor %}
+{% include 'pages.html' %}{% endblock %}

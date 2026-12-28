@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block content %}<h1>Commodity catalogue</h1><p>Required columns · {{ columns }}</p>
+<form class="narrow" method="post" enctype="multipart/form-data">{% include 'context.html' %}{% include 'fields.html' %}<button class="primary">Stage for reconciliation</button></form>
+<h2>Import history</h2>{% for b in batches %}<p><a href="{% url 'batch' b.pk %}">{{ b.source }} · {{ b.version }}</a> · {{ b.total }} rows · {% if b.publication %}Published{% elif b.errors %}Invalid{% else %}Working master{% endif %}</p>{% empty %}No imports{% endfor %}{% endblock %}

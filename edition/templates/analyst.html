@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Analyst overview{% endblock %}
+{% block content %}
+<section class="hero">
+<div class="date">{% include "icon.html" with icon="calendar-days" %}<time id="fullDate">{{ today|date:"l, j F Y" }}</time></div>
+<h1>Analyst overview</h1>
+<div class="actions">
+<a class="primary" href="{% url 'lab_work' %}">{% include "icon.html" with icon="clipboard-pen" %} Lab work</a>
+<a class="secondary" href="{% url 'runs' %}">{% include "icon.html" with icon="microscope" %} My worksheets</a>
+
+</div>
+</section>
+<div class="metrics">
+{% for label,glyph,colour,count in stats %}
+<div class="metric"><span class="tile {{ colour }}">{% include 'icon.html' with icon=glyph %}</span><div><span>{{ label }}</span><strong>{{ count }}</strong></div></div>
+{% endfor %}
+</div>
+{% include "workflow_strip.html" %}
+<section class="card quick analystLinks"><div class="cardhead"><h2>Laboratory activity</h2></div>
+<a href="{% url 'insights' %}"><span class="tile">{% include "icon.html" with icon="chart-no-axes-combined" %}</span><div>Analytics<small>Explore trends for a custom period</small></div>{% include "icon.html" with icon="chevron-right" %}</a>
+<a href="{% url 'archive' %}"><span class="tile">{% include "icon.html" with icon="calendar-clock" %}</span><div>Scheduled reports<small>Read a completed report or download a copy</small></div>{% include "icon.html" with icon="chevron-right" %}</a>
+</section>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Client submissions{% endblock %}{% block content %}
+<h1>My submissions</h1><p>Laboratory status does not indicate border clearance.</p>
+{% for g in access %}<article class="panel"><h2>{{ g.case.reference }}</h2>
+{% for s in g.case.samples.all %}<p>{{ s.identifier }} · {% if s.receipt %}{{ s.receipt.status }}{% else %}Awaiting arrival{% endif %}</p>{% endfor %}</article>{% empty %}No authorised submissions{% endfor %}
+{% for q in questions %}<form method="post" action="{% url 'reply' q.pk %}">{% include 'context.html' %}<label>{{ q.entitlement.case.reference }} · {{ q.question }}<textarea name="answer" maxlength="1200" required></textarea></label><button class="primary">Send clarification</button></form>{% endfor %}
+<h2>Issued certificates</h2>{% for doc in docs %}<p>{{ doc.pk }} · {% if doc.withdrawal %}Withdrawn{% elif doc.replacement %}Superseded{% elif doc.impacts.exists %}Under assessment{% else %}<a href="{% url 'download' doc.pk %}">{% if doc.previous %}Amended{% else %}Current{% endif %} certificate</a>{% endif %}</p>{% empty %}No issued certificates{% endfor %}
+{% endblock %}

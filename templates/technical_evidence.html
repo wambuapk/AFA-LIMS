@@ -1,0 +1,8 @@
+{% if result.conformity %}
+<p>Conditions and traceability · {{ result.conditions }}</p>
+<p>Measurement uncertainty · {{ result.uncertainty }}</p>
+{% if result.conformity == "statement" %}
+<p>Specification · {{ result.specification }}</p><p>Decision rule · {{ result.decision_rule }}</p>
+<p>Statement of conformity · {{ result.statement }}</p>
+{% else %}<p>Result only · No statement of conformity</p>{% endif %}
+{% else %}<p class="notice">Technical evidence incomplete. Refer to Quality before release.</p>{% endif %}

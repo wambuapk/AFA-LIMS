@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block title %}AFA demo sign in{% endblock %}{% block content %}
+<section class="signin card demoLogin">
+{% include "signin_cover.html" %}
+<div><div><span class="badge">Isolated demo</span></div><h2>Sign in</h2>
+<p>Choose a demo account to fill in both fields. Use only the supplied details.</p>
+<div class="demoChoices">
+{% for label,email,code in examples %}<button type="button" class="demoChoice" data-address="{{ email }}" data-example="{{ code }}" aria-pressed="false">
+{% if label == "Analyst" %}{% include 'icon.html' with icon='microscope' %}{% elif label == "Supervisor" %}{% include 'icon.html' with icon='clipboard-check' %}{% elif label == "Director" %}{% include 'icon.html' with icon='chart-no-axes-combined' %}{% else %}{% include 'icon.html' with icon='settings' %}{% endif %}
+{% if label == "Ict" %}ICT{% else %}{{ label }}{% endif %}</button>{% endfor %}
+</div>
+<form method="post" action="{% url 'login' %}" autocomplete="off" novalidate>{% csrf_token %}
+{% include "fields.html" %}
+<button class="primary">Sign in {% include "icon.html" with icon="arrow-right" %}</button>
+</form>
+<details><summary>Show demo credentials</summary>
+{% for label,email,code in examples %}<div class="biLine"><span>{{ email }}</span><code>{{ code }}</code></div>{% endfor %}</details>
+<small>Demo accounts work here only. The staff application requires a separate account and an authenticator.</small>
+</div></section>
+{% endblock %}

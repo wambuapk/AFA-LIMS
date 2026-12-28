@@ -1,0 +1,28 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Staff access{% endblock %} · AFA Laboratory Information Management System</title>
+<link rel="stylesheet" href="{% static 'app.css' %}"><script src="{% static 'app.js' %}" defer></script>
+{% if active %}<link rel="stylesheet" href="{% static 'notifications.css' %}">{% endif %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<div class="identity"><strong>AFA</strong><span>Agriculture and Food Authority<small>Regional Coordination Directorate</small></span></div>
+<nav aria-label="Account">
+<a href="{% url 'help' %}">{% include 'icon.html' with icon='help' %} Help</a>
+{% if user.is_authenticated %}{% if active %}{% include "notification_bell.html" %}<a href="{% url 'account' %}">My account</a>{% endif %}<a href="{% url 'switch' %}">Assignments</a>
+<form method="post" action="{% url 'logout' %}" id="exit">{% csrf_token %}<button class="link">Sign out</button></form>{% endif %}
+</nav></div></header>
+<div class="sub"><div class="wrap bar"><b>AFA Laboratory Information Management System</b>
+<span>{% include 'icon.html' with icon='pin' %} {% if active %}{{ active.site.name }} · {{ active.get_role_display }}{% else %}Malaba Laboratory{% endif %}</span></div></div>
+<main class="wrap" id="main">
+{% if active %}<nav aria-label="Workspace"><a href="{% url 'home' %}">Home</a>
+{% if active.role == 'request' or active.role == 'receive' or active.role == 'supervise' %}<a href="{% url 'register' %}">My work</a><a href="{% url 'notifications' %}">Notifications</a>{% endif %}</nav>{% endif %}
+<p id="network" hidden role="alert">Connection unavailable. Save unconfirmed. Keep this page open and retry when connected.</p>
+{% if user.is_authenticated %}<p role="alert" id="expiry" hidden>Session ending soon. Save your work or sign in again.</p>{% endif %}
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<footer><div class="wrap bar"><span>© Agriculture and Food Authority, Kenya</span><a href="{% url 'legal' %}">Privacy and terms</a></div></footer>
+</body></html>

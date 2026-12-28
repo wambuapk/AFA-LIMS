@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<a class="textlink" href="{% if demo and key == 'references' %}{% url 'register_guide' %}{% else %}{% url key %}{% endif %}">{% include "icon.html" with icon="arrow-left" %} Back to register</a>
+<div class="pagehead registerTitle"><h1>{{ title }}</h1></div>
+<p>{{ note }}</p>
+{% include "form_actions.html" with form_key=key %}
+<form method="post" novalidate class="registerEntry">
+{% include "context.html" %}
+{% if draft %}<input type="hidden" name="draft_version" value="{{ draft.version }}">{% endif %}
+<fieldset><legend>{{ active.site.name }} · {{ title }}</legend>
+<div class="entryGrid">{% include "fields.html" %}</div>
+<button class="primary">{% if original %}Save correction{% else %}Save record{% endif %}</button>
+</fieldset></form>
+{% endblock %}

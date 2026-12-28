@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}<div class="narrow"><h1>Worksheet</h1>
+<p>{{ w.receipt.lab_id }} · {{ w.receipt.sample.commodity }} · {{ w.receipt.status }}</p>
+<p>{{ w.receipt.differences|join:", " }} · {{ w.receipt.decision.reason }}</p>
+<p>Method {{ w.run.method.code }} · {{ w.run.method.version }} · Equipment {{ w.run.instrument.code }} · Lot {{ w.run.lot.code }}</p>
+<h2>Quality evidence</h2>{% for c in w.run.checks.all %}<p>{{ c.at|date:"d M Y H:i" }} EAT · {{ c.passed|yesno:"Pass,Critical failure" }} · {{ c.reason }}</p>{% empty %}No checks{% endfor %}
+{% if w.result %}<h2>Observation</h2><p>{{ w.result.observation }}</p>{% include "technical_evidence.html" with result=w.result %}<p>{{ w.result.qualifier }} {{ w.result.value }} {{ w.result.unit }} · Calculation version {{ w.result.calculation_version }}</p><p>File SHA-256 · <code>{{ w.result.digest }}</code></p>{% endif %}
+{% if active.role == 'sign' and not form %}<p>Release disabled pending approved certificate wording and scope.</p>
+{% elif form %}<form method="post" enctype="multipart/form-data">{% include 'context.html' %}{% include 'fields.html' %}<button class="primary">{% if active.role == 'review' %}Record review{% elif active.role == 'sign' %}Issue certificate{% else %}Submit for review{% endif %}</button></form>{% endif %}</div>{% endblock %}

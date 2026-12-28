@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Account requests{% endblock %}{% block content %}<h1>Account closure requests</h1>
+<p>Verify identity and coordinate with the privacy officer under the approved retention process. This history includes previously handled requests.</p>
+{% for item in rows %}<article class="panel">{{ item.actor.username }} · {{ item.at|date:"d M Y H:i" }} EAT</article>{% empty %}<p>No requests at this laboratory.</p>{% endfor %}{% endblock %}

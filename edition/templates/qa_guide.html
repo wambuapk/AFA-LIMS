@@ -1,0 +1,39 @@
+<section class="panel qaGuide" id="qaGuide">
+  <h2>Quality assurance roles</h2>
+  <p>Career Guidelines §2.14, Appendices A and B · Proposed LIMS roles for Malaba. <span class="qaHint">Select a role to open its roster fields.</span></p>
+  <div class="qaFilters">
+    <label>Career track
+      <select id="qaTrack">
+        <option value="">Both tracks</option>
+        {% for code,track,profiles in qa_tracks %}<option value="{{ code }}">{{ track }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>AFA grade
+      <select id="qaGrade">
+        <option value="">All grades</option>
+        {% for grade in "9876543" %}<option value="{{ grade }}">AFA {{ grade }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="secondary" id="clearQA">Reset filters</button>
+  </div>
+  <div role="status" id="qaEmpty" class="notice" hidden>No designation matches this track and grade. Try both tracks or reset the filters.</div>
+  {% for code,track,profiles in qa_tracks %}
+  <section data-track="{{ code }}">
+    <h3>Appendix {{ code }} · {{ track }}</h3>
+    {% for profile in profiles %}
+    <article class="qaProfile" data-grade="{{ profile.grade }}">
+      <div>
+        <small>AFA {{ profile.grade }}</small>
+        <h4>{{ profile.designation }}</h4>
+      </div>
+      <div>
+        <p>{{ profile.duties }}</p>
+        <small>{{ profile.limit }}</small>
+      </div>
+      <button class="compact" data-proposal="{{ profile.role.value }}" aria-label="{{ profile.role.label }} roster for {{ profile.designation }}">{{ profile.role.label }} {% include "icon.html" with icon="arrow-right" %}</button>
+      <strong class="printRows">{{ profile.role.label }}</strong>
+    </article>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</section>

@@ -1,0 +1,8 @@
+{% include 'sampling_pending.html' %}
+{% if collection %}
+<section class="panel"><h2>{{ collection.identifier }} · {{ collection.commodity }}</h2>
+<p>Collected {{ collection.collected|date:"d M Y H:i" }} EAT · {{ collection.collection_site }} · Lot {{ collection.lot }}</p>
+{% include "declaration.html" with s=collection %}
+<p>Sampling saved. The laboratory ID will be assigned on physical receipt.</p>
+</section>
+{% elif tracking %}<p>Record the field sample and select the test type. Reception assigns the laboratory ID on arrival. Use references in place of personal details.</p>{% endif %}

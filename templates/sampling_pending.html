@@ -1,0 +1,10 @@
+{% if pending_sampling %}
+<section class="panel">
+<h2>Unfinished sampling records</h2>
+{% for entry in pending_sampling %}
+<a class="task" href="{% if case %}{% url 'add' case.pk %}?sampling={{ entry.pk }}{% else %}{% url 'finish_sampling' entry.pk %}{% endif %}">
+<span><b>{{ entry.identifier }} · {{ entry.commodity }}</b><small>Collected {{ entry.collected|date:"d M Y H:i" }} EAT · {{ entry.collection_site }} · Lot {{ entry.lot }}</small></span>
+<span>{% if case %}Add to draft{% else %}Finish sampling{% endif %} {% include "icon.html" with icon="chevron-right" %}</span></a>
+{% endfor %}
+</section>
+{% endif %}

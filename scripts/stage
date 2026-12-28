@@ -1,0 +1,32 @@
+#!/bin/bash
+# Isolated PostgreSQL, credentials, files and browser cookies for acceptance checks.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/.."
+root="$PWD/.local/staging"
+mkdir -p "$root/private"
+unset PGUSER PGHOSTADDR PGSERVICE PGSERVICEFILE PGPORT PGOPTIONS PGPASSWORD PGPASSFILE HTTPS_ONLY
+export PATH="$(echo .venv/lib/python*/site-packages/pgserver/pginstall/bin):$PATH"
+export PGDATA="$root/data" PGDATABASE=lims_stage DJANGO_SETTINGS_MODULE=edition.staging
+if [ ! -s "$root/key" ]; then .venv/bin/python -c 'import secrets;print(secrets.token_urlsafe(64))' > "$root/key"; fi
+export DJANGO_SECRET_KEY="$(cat "$root/key")"
+if [ ! -s "$PGDATA/PG_VERSION" ]; then
+    initdb -D "$PGDATA" --auth-local=peer --auth-host=reject --encoding=UTF8 --locale=C --no-instructions >/dev/null
+fi
+if pg_ctl status >/dev/null; then echo "This staging cluster is already in use."; exit 1; fi
+PGHOST="$(mktemp -d /tmp/lims-stage.XXXXXXXX)"
+export PGHOST
+cleanup(){
+    if [ -n "${webpid:-}" ]; then kill "$webpid" 2>/dev/null || true; fi
+    pg_ctl -m fast -w stop
+    rmdir "$PGHOST"
+}
+pg_ctl -l "$root/postgres.log" -o "-k $PGHOST -c listen_addresses=''" -w start
+trap cleanup EXIT
+if ! psql -X -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname='lims_stage'" | grep -qx 1; then createdb lims_stage; fi
+.venv/bin/python manage.py migrate --noinput > "$root/migrations.log"
+.venv/bin/python manage.py check
+echo 'Staging is restricted to loopback port 9030.'
+.venv/bin/python manage.py runserver 127.0.0.1:9030 --noreload --insecure 2>>"$root/http.log" &
+webpid=$!
+wait "$webpid"

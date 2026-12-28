@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% block title %}Sample timeline{% endblock %}{% block content %}
+<h1>{{ case.reference }}</h1>
+<p>{{ case.get_kind_display }} · {{ case.consignment }} · {{ case.get_priority_display }} · Due {{ case.due|date:"d M Y" }}</p>
+{% if case.submitted %}<h2>Sampling registered</h2><p>{{ case.submitted|date:"d M Y H:i" }} EAT · {{ case.pk }}</p>
+{% else %}<h2>Review sampling draft</h2><a href="{% url 'revise' case.pk %}">Edit tracking details</a> · <a href="{% url 'add' case.pk %}">Add field sample</a>{% endif %}
+{% for s in items %}<article class="panel"><h2>{{ s.commodity }} · Lot {{ s.lot }}</h2>
+{% if s.collected %}<p>Sampled {{ s.collected|date:"d M Y H:i" }} EAT · {{ s.collection_site }}</p>{% endif %}
+<p>Test type · {{ s.service }}</p>{% include 'declaration.html' %}
+{% if s.sampling and active.role == 'request' %}<small>Sampling officer · {{ s.sampling.sampler }}{% if s.sampling.plan %} · {{ s.sampling.plan }}{% endif %}</small>{% endif %}
+{% if s.receipt %}{% with r=s.receipt %}<h3>{{ r.status }}</h3><p>Lab ID {{ r.lab_id }}</p>
+<p>Observed</p>{% include 'declaration.html' with s=r %}
+{% if r.differences %}<p>Differences · {{ r.differences|join:", " }}</p>{% endif %}
+<ol>{% for movement in r.history.all %}<li>{{ movement.at|date:"d M Y H:i" }} EAT · {{ movement.reason }} · {{ movement.location }}</li>{% endfor %}
+{% if r.decision %}<li>{{ r.decision.at|date:"d M Y H:i" }} EAT · {{ r.decision.get_outcome_display }} · {{ r.decision.reason }}</li>{% endif %}
+{% for w in s.timeline %}
+<li>{{ w.run.created|date:"d M Y H:i" }} EAT · Laboratory work assigned{% if w.run.held %} · On hold{% endif %}</li>
+{% if w.result %}<li>{{ w.result.submitted|date:"d M Y H:i" }} EAT · Submitted for review</li>
+{% if w.result.review %}<li>{{ w.result.review.at|date:"d M Y H:i" }} EAT · {{ w.result.review.approved|yesno:"Reviewed,Returned for correction" }}</li>{% endif %}
+{% with c=w.result.certificate %}{% if c %}
+<li>{{ c.issued|date:"d M Y H:i" }} EAT · {% if c.previous %}Amendment issued{% else %}Report issued{% endif %} · {{ c.pk }}{% if c.withdrawal %} · Withdrawn{% elif c.replacement %} · Superseded{% elif c.impacts.exists %} · Under assessment{% else %} · Current{% endif %}</li>
+{% for job in c.deliveries.all %}<li>{{ job.get_action_display }} · {% if job.delivered %}Delivered {{ job.delivered|date:"d M Y H:i" }} EAT{% else %}Delivery unconfirmed{% endif %}</li>{% endfor %}
+{% endif %}{% endwith %}{% endif %}{% endfor %}</ol>
+<div class="actions">{% if active.role == 'receive' %}<a href="{% url 'scan' r.pk %}">Verify scan or move</a>
+<form method="post" action="{% url 'label' r.pk %}">{% include 'context.html' %}<button>Open printable label</button></form>
+{% elif not r.decision and s.can_decide %}<a class="primary" href="{% url 'decide' r.pk %}">Review receipt</a>{% elif active.role == 'supervise' and r.eligible %}<a href="{% url 'allocate' r.pk %}">Assign work or repeat</a>{% endif %}</div>
+{% endwith %}{% elif case.submitted %}<p>Awaiting arrival</p>{% if active.role == 'receive' %}<a class="primary" href="{% url 'receive' s.pk %}">Receive a sample</a>{% endif %}{% endif %}</article>{% endfor %}
+{% if not case.submitted and items %}<form method="post" action="{% url 'submit' case.pk %}">{% include 'context.html' %}<button class="primary">Send to reception</button></form>{% endif %}
+{% endblock %}

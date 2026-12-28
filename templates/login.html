@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<div class="welcome">
+<section class="cover">
+<div class="eyebrow"><i></i> Malaba One-Stop Border Post</div>
+<h1>Laboratory<br>staff portal</h1>
+<p>Manage sample intake, track laboratory work and retrieve issued reports.</p>
+<img src="{% static 'lab.svg' %}" alt="">
+</section>
+<section class="signin">
+<h2>Staff sign in</h2>
+<p>Use your assigned AFA account to continue.</p>
+<form method="post" action="{{ request.path }}" novalidate>{% csrf_token %}
+{% include "fields.html" %}
+<button class="primary wide">Sign in {% include "icon.html" with icon="arrow" %}</button>
+</form>
+<div class="private">{% include 'icon.html' with icon='lock' %} Authorised staff only</div>
+</section>
+</div>
+{% endblock %}

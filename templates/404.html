@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Page unavailable{% endblock %}{% block content %}
+<div class="empty"><span class="badge">404</span><h1>Page unavailable</h1><p>Check the link or search again from your authorised workspace.</p><div class="actions"><a class="primary" href="/">Return to workspace</a><a class="secondary" href="{% url 'help' %}">Get help</a></div></div>
+{% endblock %}

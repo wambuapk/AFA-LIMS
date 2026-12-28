@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block title %}Laboratory analytics{% endblock %}
+{% block content %}
+<div class="pagehead"><div><div class="badge">{{ active.site.name }} · {% if manager %}HQ management{% else %}Laboratory{% endif %}</div>
+<h1>{% if manager %}Management overview{% else %}Laboratory analytics{% endif %}</h1>
+<p>Internal activity summary · Africa/Nairobi</p></div><a href="{% url 'archive' %}" class="primary">{% include 'icon.html' with icon='calendar-clock' %} Scheduled reports</a></div>
+<p><a href="{% url 'iso_register' %}">ISO 17025 · Review quality controls</a></p>
+<form class="tools biFilter" method="get">{{ period.non_field_errors }}
+<input type="hidden" name="apply" value="1">
+<label>Start{{ period.start }}{{ period.start.errors }}</label>
+<label>End{{ period.end }}{{ period.end.errors }}</label>
+<details class="metricPicker" {% if period.metric.errors %}open{% endif %}>
+<summary>Metrics <span id="metricCount" aria-live="polite">{{ period.metric.value|length }} selected</span></summary>
+<div class="metricActions" hidden><button type="button" class="textlink" id="selectMetrics">Select all</button>
+<button type="button" class="textlink" id="clearMetrics">Clear selection</button></div>
+<fieldset><legend>Choose one or more metrics</legend>
+{{ period.metric.errors }}
+<div class="metricOptions">{% for option in period.metric %}<label>{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% endfor %}</div>
+</fieldset>
+</details>
+<button class="primary" type="submit">Apply</button><a class="secondary" href="{% url 'insights' %}">Reset</a></form>
+{% if stamp %}
+{% if cards %}<div class="metrics biMetrics">
+{% for label,n,icon,colour in cards %}<div class="metric"><span class="tile {{ colour }}">{% include 'icon.html' %}</span><div><span>{{ label }}</span><strong>{{ n|default_if_none:"—" }}</strong></div></div>{% endfor %}
+</div>{% endif %}
+<div class="biTitle"><div><strong>{{ start|date:"d M Y" }} – {{ end|date:"d M Y" }}</strong>
+<small>Calculated {{ stamp|date:"d M Y, H:i" }} EAT</small></div>
+<div class="actions">
+<a class="secondary" href="?{{ filters }}&amp;format=csv">{% include 'icon.html' with icon='download' %} CSV data</a>
+<a class="secondary" href="?{{ filters }}&amp;format=pdf">{% include 'icon.html' with icon='file-down' %} PDF report</a></div></div>
+<div class="biGrid">
+<section class="panel"><h2>Activity trends</h2>
+{% for chart in charts %}
+<details class="metricTrend" {% if forloop.first %}open{% endif %}><summary>{{ chart.name }}</summary>
+<div class="trend" role="region" aria-label="{{ chart.name }} by period" tabindex="0">
+{% for date,n in chart.points %}{% if n == None %}<small>{{ date }} · No eligible records</small>{% else %}
+<label><span>{{ date }}</span><progress max="{{ chart.peak }}" value="{{ n }}"></progress><strong>{{ n }}</strong></label>{% endif %}{% endfor %}</div>
+</details>
+{% empty %}<div class="empty"><span class="tile">{% include "icon.html" with icon="chart-no-axes-combined" %}</span>
+<h3>No activity for these metrics</h3><p>Try another selection or date range.</p></div>{% endfor %}
+</section>
+<section class="panel"><h2>Activity breakdown</h2>
+{% for label,value in measures %}<div class="biLine"><span>{{ label }}</span><strong>{{ value|default_if_none:"No eligible records" }}</strong></div>{% endfor %}
+</section></div>
+<details><summary>How to read these figures</summary><p>Each event counts on its own local date. A receipt and its decision may fall in different periods. Issued certificates include amendments. Turnaround measures hours from physical receipt to the first issue, for first issues in the period. Charts show metrics with activity and group ranges over 62 days by calendar month. Current figures can change as records arrive.</p></details>
+{% endif %}
+{% include "confidential.html" %}
+{% endblock %}

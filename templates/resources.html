@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block content %}<h1>Quality registers</h1>
+<div class="actions"><a class="primary" href="{% url 'resource_new' %}">Register a resource</a><a href="{% url 'capa' %}">Open corrective action</a></div><h2>Equipment, materials and documents</h2>
+{% for r in resources %}<article class="panel">{{ r.get_kind_display }} · {{ r.code }} · {{ r.version }} · {{ r.get_status_display }} · {% if r.until <= now %}Expired{% else %}Due {{ r.until|date:"d M Y H:i" }} EAT{% endif %} · <a href="{% url 'block' r.pk %}">Block resource</a></article>{% empty %}No resource records{% endfor %}
+<h2>Run checks</h2>{% for r in runs %}<p>{{ r.pk }} · {{ r.method.code }} {% if r.held %}On hold{% endif %} · <a href="{% url 'qc' r.pk %}">Record check</a></p>{% empty %}No runs{% endfor %}
+<h2>Corrective actions</h2>{% for c in actions %}<p>{{ c.finding }} · Due {{ c.due|date:"d M Y" }} · {% if c.closed %}Closed{% else %}Open {% if c.owner.user_id != active.user_id %}<a href="{% url 'close' c.pk %}">Verify effectiveness</a>{% endif %}{% endif %}</p>{% empty %}No corrective actions{% endfor %}{% endblock %}

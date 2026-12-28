@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}<h1>Audit evidence</h1>
+{% if case %}<h2>{{ case.reference }}</h2><form>{% include 'fields.html' %}<button class="primary">Show history</button></form>
+{% for e in entries %}<article class="panel"><b>{{ e.at|date:"d M Y H:i:s" }} EAT · {{ e.action }}</b><p>{{ e.actor.get_username }} · {{ e.role }} · {{ e.target }}</p><p>{{ e.reason }}</p><code>{{ e.evidence }}</code></article>{% empty %}<p>No events selected</p>{% endfor %}
+{% else %}{% for g in grants %}<p><a href="{% url 'reconstruction' g.case_id %}">{{ g.case.reference }}</a> · Expires {{ g.expires|date:"d M Y H:i" }} EAT</p>{% empty %}No authorised cases{% endfor %}{% endif %}{% endblock %}

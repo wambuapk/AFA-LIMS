@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ b.source }} · {{ b.version }}</h1><p>{{ b.total }} rows · {{ b.at|date:"d M Y H:i" }} EAT · {{ b.officer.user.get_username }}</p>
+<code>{{ b.digest }}</code>
+{% for error in b.errors %}<p>{{ error }}</p>{% empty %}
+<table><tr><th>EAC CET</th><th>Kenya</th><th>Commodity / form</th><th>Scheme and validity</th><th>Verification</th></tr>
+{% for row in b.rows.all %}<tr><td>{{ row.eac }}</td><td>{{ row.kenya }}</td><td>{{ row.commodity }} · {{ row.form }}</td><td>{{ row.scheme }} · {{ row.valid_from|date:"d M Y" }} – {{ row.valid_until|date:"d M Y" }}</td><td>{{ row.verification }}</td></tr>{% endfor %}</table>
+{% if b.publication %}<p>Published internally · {{ b.publication.owner.user.get_username }} · {{ b.publication.reason }}</p>
+{% elif can_publish %}<form method="post" action="{% url 'publish' b.pk %}">{% include 'context.html' %}<label>Reconciliation and approval evidence<input name="reason" maxlength="240" required></label><button class="primary">Approve and publish internally</button></form>{% endif %}{% endfor %}{% endblock %}

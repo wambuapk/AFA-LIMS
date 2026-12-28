@@ -1,0 +1,82 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="pagehead">
+<div><span class="badge">{{ active.site.name }} · Registers</span><h1 class="registerTitle">{{ title }}</h1></div>
+{% if active.role == 'quality' and add %}<a class="primary" href="{% url key|add:'_entry' %}">{% include 'icon.html' with icon='plus' %} {{ add }}</a>
+{% elif key == 'documents' and active.role == 'quality' %}<a class="primary" href="{% url 'resource_new' %}">Register a resource</a>{% endif %}
+</div>
+{% include "iso_links.html" with form_code=key %}
+<p>{{ note }}</p>
+{% include "form_actions.html" with form_key=key %}
+{% include "draft_list.html" %}
+{% if key == 'equipment' or key == 'calibration' %}
+<nav class="staffnav" aria-label="Equipment records"><a href="{% url 'equipment' %}" {% if key == 'equipment' %}aria-current="page"{% endif %}>Equipment master</a><a href="{% url 'calibration' %}" {% if key == 'calibration' %}aria-current="page"{% endif %}>Calibration &amp; service</a></nav>
+{% elif key == 'stock' or key == 'movements' %}
+<nav class="staffnav" aria-label="Stock records"><a href="{% url 'stock' %}" {% if key == 'stock' %}aria-current="page"{% endif %}>Stock on hand</a><a href="{% url 'movements' %}" {% if key == 'movements' %}aria-current="page"{% endif %}>Stock movements</a></nav>
+{% endif %}
+<form class="tools catalogueSearch" method="get">
+{% if resource %}<input type="hidden" name="resource" value="{{ resource }}">{% endif %}
+<label>Search {{ title|lower }}<input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="{% if key == 'documents' %}Code or version{% elif key == 'stock' %}Item, lot, supplier or location{% elif key == 'equipment' %}ID, model, serial or location{% else %}Code, name or reference{% endif %}"></label>
+{% if options %}<label>Filter<select name="category"><option value="">All records</option>{% for k,label in options %}<option value="{{ k }}" {% if category == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+<button class="primary">{% include 'icon.html' with icon='search' %} Search</button><a href="{{ request.path }}">Clear</a>
+</form>
+{% if resource %}<p>Showing one resource. <a href="{{ request.path }}">Show all</a></p>{% endif %}
+{% if page %}<p>{{ page.paginator.count }} record{{ page.paginator.count|pluralize }}</p>{% endif %}
+{% for r in page %}
+<article class="panel regRow">
+{% if key == 'equipment' %}
+<h2>{{ r.code }} · {{ r.equipment.name|default:"Equipment" }}</h2>
+<p>Revision {{ r.version }} · {{ r.get_status_display }} · Valid until {{ r.until|date:"d M Y, H:i" }} EAT</p>
+{% if r.equipment %}
+<p>{{ r.equipment.brand }} · Serial {{ r.equipment.serial }} · {{ r.equipment.location }}</p>
+<p>Range and resolution {{ r.equipment.span }} · Critical use {{ r.equipment.critical_use }} · {{ r.equipment.frequency }}</p>
+<div class="biLine">Last calibration<strong>{{ r.last|date:"d M Y"|default:"Unknown" }}</strong></div>
+<div class="biLine">Next calibration<strong>{{ r.cal_due|date:"d M Y" }} · {{ r.cal_state }}</strong></div>
+<div class="biLine">Maintenance<strong>{{ r.service_due|date:"d M Y" }} · {{ r.service_state }}</strong></div>
+<a href="{% url 'calibration' %}?resource={{ r.pk }}">View equipment history</a>
+{% else %}<p>Equipment profile missing. Calibration status unknown.</p>{% if active.role == "quality" %}<a href="{% url 'equipment_entry' %}?resource={{ r.pk }}">Complete equipment profile</a>{% endif %}{% endif %}
+{% elif key == 'calibration' %}
+<h2>{{ r.get_kind_display }} · {{ r.equipment.resource.code }}</h2>
+<p>{{ r.equipment.name }} · {{ r.workstation }} · {{ r.date|date:"d M Y" }}</p>
+<p>{{ r.get_outcome_display }} · Malfunction {{ r.malfunction|yesno:"reported,not reported" }} · {{ r.reference }} · {{ r.report_date|date:"d M Y" }}</p>
+{% if r.next_due %}<p>Next due {{ r.next_due|date:"d M Y" }}</p>{% endif %}
+{% if active.role == "quality" or active.role == "supervise" %}<details><summary>Record details</summary><p>{{ r.performed }} · {{ r.performed_by }}</p>
+<p>Control range {{ r.control_range|default:"—" }} · Action {{ r.action|default:"—" }} · QA review {{ r.review|default:"—" }}</p></details>{% endif %}
+{% elif key == 'stock' %}
+<h2>{{ r.code }} · {{ r.stock.name|default:"Material lot" }}</h2>
+<p>Lot {{ r.version }} · {{ r.get_status_display }} · Expiry or retest {{ r.until|date:"d M Y, H:i" }} EAT · {{ r.validity }}</p>
+{% if r.stock %}
+<p>{{ r.stock.get_category_display }} · {{ r.stock.supplier }} · {{ r.stock.location }} · Opened {{ r.opened|date:"d M Y"|default:"Not recorded" }}</p>
+<div class="biLine"><span>On hand {% if r.balance <= r.stock.reorder %}<span class="badge">Low stock</span>{% endif %}</span><strong>{{ r.balance }} {{ r.stock.unit }}</strong></div>
+<div class="biLine">Reorder at<strong>{{ r.stock.reorder }} {{ r.stock.unit }}</strong></div>
+<p>Grade {{ r.stock.grade|default:"—" }} · Storage {{ r.stock.storage|default:"—" }} · SDS {{ r.stock.safety|default:"—" }}</p>
+<a href="{% url 'movements' %}?resource={{ r.pk }}">View stock history</a>
+{% else %}<p>Lot profile missing. Stock balance unknown.</p>{% if active.role == "quality" %}<a href="{% url 'stock_entry' %}?resource={{ r.pk }}">Complete lot profile</a>{% endif %}{% endif %}
+{% elif key == 'movements' %}
+<h2>{{ r.lot.name }} · {{ r.get_kind_display }}</h2><p>{{ r.lot.resource.code }} · Lot {{ r.lot.resource.version }} · {{ r.date|date:"d M Y" }} · {{ r.reference }}</p>
+<strong>{{ r.change }} {{ r.lot.unit }}</strong>
+{% if active.role != "analyse" %}<p>{{ r.reason }}</p>{% endif %}
+{% else %}
+<h2>{{ r.code }} · {{ r.version }}</h2><p>{{ r.get_kind_display }} · {{ r.get_status_display }} · {{ r.validity }}</p>
+<p>{{ r.valid_from|date:"d M Y" }} – {{ r.until|date:"d M Y" }}</p>
+{% endif %}
+{% if r.evidence and active.role == "quality" %}<p>{{ r.evidence }}</p><a href="{% url 'block' r.pk %}">Block resource</a>{% endif %}
+{% if active.role == 'quality' and key != "documents" %}
+{% if key == "calibration" or key == "movements" or r.equipment or r.stock %}
+<a class="secondary" href="{% url key|add:'_entry' %}?correct={{ r.pk }}">{% if key == "movements" %}Record adjustment{% else %}Edit as new revision{% endif %}</a>
+{% endif %}{% endif %}
+</article>
+{% empty %}
+<div class="empty"><span class="tile">{% include 'icon.html' %}</span>
+{% if q or category or resource %}<h2>No matching records</h2><a href="{{ request.path }}">Clear filters</a>
+{% else %}<h2>No posted records yet</h2>
+<p>{% if key == 'movements' %}A receipt starts a lot’s balance. Register the lot first.{% elif key == 'calibration' %}Service records appear here once linked to registered equipment.{% elif key == 'documents' %}Controlled versions appear here once registered by Quality.{% else %}Quality staff can catalogue items for this laboratory.{% endif %}</p>{% endif %}
+</div>
+{% endfor %}
+{% if page.has_other_pages %}<div class="formfoot">
+{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+Page {{ page.number }} of {{ page.paginator.num_pages }}
+{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+</div>{% endif %}
+<a class="textlink" href="{% url 'register_guide' %}">{% include 'icon.html' with icon='book-open' %} Register guide</a>
+{% endblock %}

@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block content %}<h1>Laboratory work</h1>
+{% for w in work %}<p><a href="{% url 'worksheet' w.pk %}">{{ w.receipt.lab_id }} · {{ w.run.method.code }}</a> {% if w.run.held or not w.receipt.eligible %}On hold{% elif w.result %}Submitted{% else %}Awaiting evidence{% endif %}</p>{% empty %}<p class="empty">No assigned work</p>{% endfor %}{% for c in issued %}<p>{{ c.pk }} · <a href="{% url 'withdraw' c.pk %}">Withdraw certificate</a></p>{% endfor %}{% endblock %}

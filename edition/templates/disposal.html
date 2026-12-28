@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Sample disposal{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="badge">Step 7 · FSL-SOP-010</span><h1 class="registerTitle">Sample disposal</h1></div>
+{% include "form_actions.html" with form_key="work-disposal" %}</div>
+{% include "iso_links.html" with form_code="work-disposal" %}
+<p>Retention begins at result release. Each sample type and test needs an approved period. A due date prompts review. Only a confirmed disposal closes the record.</p>
+{% if demo %}<p class="notice">Practice only. Periods and samples last for this session. Use the date calculator to check a period against a past release.</p>{% endif %}
+<div class="actions"><a class="textlink" href="#periods">Retention periods {% include "icon.html" with icon="calendar-clock" %}</a>
+{% if selected %}<a class="secondary" href="{% url 'disposal' %}">All samples</a>{% endif %}</div>
+<h2>Disposal register</h2>
+{% if not selected %}<form class="tools catalogueSearch" method="get"><label>Laboratory ID, sample type or test<input name="q" type="search" maxlength="120" value="{{ q }}"></label><button class="secondary">Search</button>{% if q %}<a href="{% url 'disposal' %}">Clear</a>{% endif %}</form>{% endif %}
+{% for row in page %}
+<article class="panel disposalRow">
+<div class="pagehead"><div><h3>{{ row.commodity }} · {{ row.service }}</h3><small>Lab ID · {{ row.lab }}</small></div><span class="badge">{{ row.status }}</span></div>
+<section class="workSummary">
+<div><small>Released</small><strong>{{ row.released|date:"d M Y H:i:s"|default:"Time unavailable" }}</strong></div>
+<div><small>Retention</small><strong>{% if row.rule %}{{ row.rule.days }} day{{ row.rule.days|pluralize }}{% else %}Unconfirmed{% endif %}</strong></div>
+<div><small>Retention ends · EAT</small><strong>{{ row.due|date:"d M Y H:i:s"|default:"Pending" }}</strong></div>
+<div><small>Policy reference</small><strong>{{ row.rule.approval|default:"Pending" }}</strong></div>
+</section>
+{% if row.done %}<p>Disposal recorded · {{ row.done.disposed }} · {{ row.done.reference }} · Officer {{ row.done.officer }}</p>
+{% elif row.status == "Period required" %}<p>Confirm the approved period for this sample type and test with Quality.</p>
+{% elif row.status == "On hold" %}<p>Check the sample, quality and report status with the supervisor. Disposal is blocked.</p>
+{% elif row.form %}<form method="post" class="registerEntry" novalidate>{% include "context.html" %}
+<fieldset><legend>Confirm completed disposal</legend>
+<div class="entryGrid">{% include 'fields.html' with form=row.form %}</div>
+<button class="primary" name="action" value="confirm">Record completed disposal</button></fieldset></form>
+{% elif row.status == "Due for review" and can_record %}<a class="primary" href="?entry={{ row.key }}">Review disposal</a>{% endif %}
+{% if demo %}<a class="textlink" href="{% url 'lab_work' %}?case={{ row.key }}">Work history</a>{% endif %}
+</article>
+{% empty %}<div class="empty"><span class="tile">{% include 'icon.html' with icon='archive' %}</span>
+<h3>{% if q %}No matching samples{% else %}No released samples yet{% endif %}</h3><p>Samples appear here once results have been released.</p></div>{% endfor %}
+{% include 'pages.html' %}
+<section id="periods"><h2>Retention periods</h2>
+<p>Match the sample type and test recorded during sampling. An updated period can extend retention for an existing sample. Shorter periods apply to future releases only.</p>
+{% for rule in periods %}<div class="biLine"><span>{{ rule.commodity }} · {{ rule.service }}<small>{{ rule.approval }}</small></span><strong>{{ rule.days }} day{{ rule.days|pluralize }}</strong></div>
+{% empty %}<p>No periods configured. Disposal stays blocked until a matching period is recorded.</p>{% endfor %}
+{% if period_form %}<details class="panel" {% if period_form.errors or not periods %}open{% endif %}>
+<summary>Record an approved period</summary>
+<form class="registerEntry" method="post" action="{% url 'disposal' %}#periods" novalidate>{% include 'context.html' %}
+<div class="entryGrid">{% include 'fields.html' with form=period_form error_id="period-errors" %}</div>
+<button class="primary" name="action" value="rule">Save period</button></form></details>{% endif %}
+{% if periods %}<form class="panel registerEntry" method="post" action="{% url 'disposal' %}#calculator" id="calculator" novalidate>
+{% include 'context.html' %}<h3>Retention date calculator</h3>
+<p>Check the selected period without changing a record. Existing samples can have a longer retention period.</p>
+<div class="entryGrid">{% include 'fields.html' with form=calculator error_id="preview-errors" %}</div>
+<button class="secondary" name="action" value="preview">Calculate end date</button>
+{% if estimate %}<p role="status">Retention ends <strong>{{ estimate|date:"d M Y H:i" }} EAT</strong>.</p>{% endif %}</form>{% endif %}
+</section>
+{% endblock %}

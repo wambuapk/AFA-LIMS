@@ -1,0 +1,18 @@
+{% load static %}
+<div class="cover">
+  <div class="coverIntro">
+    {% comment %}Each viewBox frames one photo in the shared 2172 × 724 panorama.{% endcomment %}
+    <svg class="coverField" role="img" aria-label="Food Crops — maize" viewBox="635 4 902 716" preserveAspectRatio="xMaxYMid slice">
+      <image id="cropPhotos" width="2172" height="724" href="{% static 'signin-crops.webp' %}"/>
+    </svg>
+    <div class="date">{% include "icon.html" with icon="map-pin" %} Malaba Laboratory</div>
+    <h1>Laboratory workspace</h1>
+    <p>Agriculture and Food Authority<br>Regional Coordination Directorate</p>
+  </div>
+  <div class="coverTiles">
+    <svg role="img" aria-label="Fibre Crops — cotton" viewBox="4 4 614 348" preserveAspectRatio="xMidYMid slice"><use href="#cropPhotos"/></svg>
+    <svg role="img" aria-label="Horticultural Crops — avocado" viewBox="1554 4 614 348" preserveAspectRatio="xMidYMid slice"><use href="#cropPhotos"/></svg>
+    <svg role="img" aria-label="Nuts and Oil Crops — sunflower" viewBox="1554 369 614 351" preserveAspectRatio="xMidYMid slice"><use href="#cropPhotos"/></svg>
+    <svg role="img" aria-label="Pyrethrum and Other Industrial Crops — pyrethrum" viewBox="4 369 614 351" preserveAspectRatio="xMidYMid slice"><use href="#cropPhotos"/></svg>
+  </div>
+</div>

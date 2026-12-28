@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block content %}<h1>Reports and downloads</h1>
+<form class="search"><label>Report ID or request reference<input type="search" name="q" value="{{ q }}"></label><button class="primary">Search</button></form>
+{% for c in rows %}<article class="panel">{{ c.pk }} · {{ c.issued|date:"d M Y H:i" }} EAT
+{% if c.withdrawal %}Withdrawn{% elif c.replacement %}Superseded{% elif c.impacts.exists %}Impact assessment required{% else %}<a href="{% url 'download' c.pk %}">Current issued PDF</a>{% endif %} · {% if c.deliveries.first.delivered %}Delivered{% else %}Delivery unconfirmed{% endif %}</article>
+{% empty %}<p>{% if q %}No matching reports{% else %}No issued reports{% endif %}</p>{% endfor %}{% endblock %}

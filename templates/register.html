@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}Register{% endblock %}{% block content %}
+<h1>{% if active.role == 'request' %}My samples{% else %}Sample reception{% endif %}</h1>
+{% if active.role != 'request' %}<nav aria-label="Reception queues"><a {% if tab == 'expected' %}aria-current="page"{% endif %} href="{% url 'register' %}">Expected arrivals</a><a {% if tab == 'received' %}aria-current="page"{% endif %} href="{% url 'received' %}">Physically received</a><a {% if tab == 'issues' %}aria-current="page"{% endif %} href="{% url 'issues' %}">Unresolved discrepancies</a></nav>{% endif %}
+<form class="search"><label>Field code, laboratory ID or reference<input name="q" type="search" value="{{ q }}"></label>
+<label>Priority<select name="priority"><option value="">All priorities</option><option value="urgent" {% if priority == 'urgent' %}selected{% endif %}>Urgent</option><option value="routine" {% if priority == 'routine' %}selected{% endif %}>Routine</option></select></label>
+<label>Sort<select name="order"><option value="">Due first</option><option value="recent" {% if order == 'recent' %}selected{% endif %}>Newest</option></select></label>
+<button class="primary">Search</button><a href="{{ request.path }}">Clear</a></form>
+{% include 'rows.html' with rows=page %}
+<div class="actions">{% if page.has_previous %}<a href="?{{ params }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+{% if page.has_next %}<a href="?{{ params }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+{% if page %}<a href="?{{ params }}&amp;export=csv">Export CSV</a><a href="?{{ params }}&amp;export=xlsx">Export XLSX</a>{% endif %}</div>
+{% endblock %}

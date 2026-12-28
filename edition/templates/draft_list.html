@@ -1,0 +1,8 @@
+{% if drafts %}
+<section class="draftRows"><h2>My saved drafts</h2>
+{% for row in drafts %}<article class="draftRow">
+<div><strong>{{ row.title }}</strong><p>{{ row.summary }}</p><small>Revision {{ row.version }} · {{ row.saved }}</small></div>
+<div class="actions"><a class="secondary" href="{% url 'draft_editor' row.template %}?edit={{ row.series }}">Edit draft</a>
+<a class="textlink" href="{% url 'form_download' row.template %}?edit={{ row.series }}">Download draft</a></div>
+</article>{% endfor %}</section>
+{% endif %}

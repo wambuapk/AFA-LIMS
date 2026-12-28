@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}My account{% endblock %}{% block content %}
+<section class="narrow"><h1>My account</h1><p>{{ active.site.name }} · {{ active.get_role_display }}</p>
+<p><a class="secondary" href="{% url 'notifications' %}">{% include 'icon.html' with icon='bell' %} Notifications</a></p>
+{% if demo %}<p>Demo accounts are read only. Sign out to try a different workspace.</p>{% else %}
+<h2>Change password</h2><form method="post">{% include "context.html" %}{% include "fields.html" %}<button class="primary">Update password</button></form>
+<h2>Account closure and data removal</h2><p>Request an ICT and privacy review at this laboratory. ICT will need to verify your identity. Laboratory, custody and audit records may need to be retained. This request leaves access unchanged until reviewed.</p>
+<details><summary>Request review</summary><form method="post">{% include "context.html" %}<button class="secondary" name="action" value="retire">Request closure and data review</button></form></details>
+{% if active.role == "ict" %}<a href="{% url 'account_requests' %}">Review requests at this laboratory</a>{% endif %}
+{% endif %}</section>{% endblock %}

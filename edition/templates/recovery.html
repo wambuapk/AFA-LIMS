@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Assisted reset{% endblock %}{% block content %}
+<section class="narrow">
+<h1>Supervised password reset</h1>
+<p>{{ target.user.email }} · {{ active.site.name }}</p>
+<p>ICT must verify the account holder in person and record the approval reference. The holder enters their own code and new password privately. Do not retain or share either. Escalate lost authenticators or multi-site access to the identity owner.</p>
+<form method="post" autocomplete="off">{% csrf_token %}<input type="hidden" name="context" value="{{ active.pk }}">{% include "fields.html" %}
+<div class="actions"><button class="primary">Change password</button><a class="secondary" href="{% url 'controls' %}">Cancel</a></div></form></section>
+{% endblock %}

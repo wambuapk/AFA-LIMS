@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Laboratory work{% endblock %}{% block content %}
+<h1>{% if active.role == 'review' %}Technical review{% elif active.role == 'sign' %}Report release{% else %}My worksheets{% endif %}</h1>
+<p>Work available under your current assignment and competence grants.</p>
+{% if work %}<div class="scroll" tabindex="0" role="region" aria-label="Laboratory work"><table>
+<thead><tr><th>Laboratory ID</th><th>Test and method</th><th>Equipment and lot</th><th>Due date</th><th>State</th><th>Next action</th></tr></thead>
+<tbody>{% for w in work %}<tr><td>{{ w.receipt.lab_id }}</td><td>{{ w.receipt.sample.service }}<small>{{ w.run.method.code }} · {{ w.run.method.version }}</small></td><td>{{ w.run.instrument.code }}<small>{{ w.run.lot.code }} · {{ w.run.lot.version }}</small></td>
+<td>{{ w.receipt.sample.case.due|date:"d M Y" }}</td><td>{% if w.run.held or not w.receipt.eligible %}On hold{% elif w.result %}Submitted{% else %}Awaiting evidence{% endif %}</td>
+<td><a href="{% url 'worksheet' w.pk %}">Open worksheet</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><span class="tile">{% include 'icon.html' with icon='microscope' %}</span><h3>No assigned work</h3></div>{% endif %}
+<div class="actions"><a class="secondary" href="{% url 'lab_work' %}">Open lab work</a></div>
+{% if issued %}<h2>Issued reports</h2>{% for c in issued %}<p>{{ c.pk }} · <a href="{% url 'withdraw' c.pk %}">Withdraw certificate</a></p>{% endfor %}{% endif %}{% endblock %}

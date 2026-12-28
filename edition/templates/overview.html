@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div id="overview">
+<section class="hero">
+<div class="date">{% include 'icon.html' with icon='calendar-days' %}<time id="fullDate">{{ today|date:"l, j F Y" }}</time></div>
+<h1>Laboratory overview</h1>
+<div class="actions">
+{% if active.role == "supervise" %}<a class="primary" href="{% url 'lab_work' %}">{% include "icon.html" with icon="clipboard-pen" %} Lab work</a>{% endif %}
+{% for label,glyph,href in actions %}<a href="{{ href }}" class="{% if forloop.first and active.role != "supervise" %}primary{% else %}secondary{% endif %}">{% include 'icon.html' with icon=glyph %}{{ label }}</a>{% endfor %}
+</div>
+</section>
+{% if stats %}
+<div class="metrics">
+{% for label,glyph,colour,count,href in stats %}
+<a class="metric" href="{{ href }}"><span class="tile {{ colour }}">{% include 'icon.html' with icon=glyph %}</span><div><span>{{ label }}</span><strong>{% if preview %}<span data-value="{{ forloop.counter0 }}">—</span>{% else %}{{ count }}{% endif %}</strong></div>{% include 'icon.html' with icon='arrow-up-right' %}</a>
+{% endfor %}
+</div>
+{% endif %}
+<div class="split">
+<section class="card work">
+<div class="cardhead"><h2>Work queue</h2><button class="compact" data-act="filter">{% include 'icon.html' with icon='sliders-horizontal' %}Filter</button></div>
+<div class="tabs" aria-label="Work queue filters">{% for label,key in tabs %}<a href="{% if preview %}#overview/{{ key }}{% else %}?queue={{ key }}&amp;priority={{ priority }}{% endif %}" data-queue="{{ key }}" {% if key == queue %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</div>
+<div id="filterline">{% if priority %}<a class="pill" href="?queue={{ queue }}">{{ priority|title }} ×</a>{% endif %}</div>
+{% if work %}<div class="tasklist">
+{% for item in work %}<a class="task" href="{{ item.href }}"><span><b>{{ item.name }}</b><small>{{ item.detail }}</small></span><span>{{ item.next }} {% include 'icon.html' with icon='chevron-right' %}</span></a>{% endfor %}</div>
+{% else %}
+<div class="empty" id="empty-work">
+<img width="160" height="102" src="{% static 'tubes.svg' %}" alt="">
+<h3>{{ empty_title|default:'Your queue is empty' }}</h3>
+<p>{{ empty_note|default:'Samples and tasks will appear here.' }}</p>
+</div>{% endif %}
+</section>
+<aside class="card quick"><div class="cardhead"><h2>Quick actions</h2></div>
+{% for label,description,glyph,href in shortcuts %}<a href="{{ href }}"><span class="tile">{% include 'icon.html' with icon=glyph %}</span><div>{{ label }}<small>{{ description }}</small></div>{% include 'icon.html' with icon='chevron-right' %}</a>{% endfor %}</aside>
+</div>
+{% if preview %}<section class="card journey"><div class="cardhead"><h2>Laboratory workflow</h2><a href="#journey">View workflow {% include 'icon.html' with icon='arrow-right' %}</a></div>
+<div class="stages">{% for label,icon in stages %}<a href="#journey/{{ forloop.counter0 }}">{% include 'icon.html' %}{{ label }}</a>{% if not forloop.last %}{% include 'icon.html' with icon='chevron-right' %}{% endif %}{% endfor %}</div></section>
+{% elif stages %}{% include "workflow_strip.html" %}{% endif %}
+{% if definition %}<details class="card"><summary>How these figures are calculated</summary><p>{{ definition }} · {{ now|date:"d M Y H:i" }} EAT</p></details>{% endif %}
+</div>
+{% if preview %}{% include "staff_plan.html" %}<div id="page" hidden></div><noscript>Enable JavaScript to explore the offline workspace.</noscript>{% endif %}
+{% endblock %}

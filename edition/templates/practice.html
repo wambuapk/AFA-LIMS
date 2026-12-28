@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Lab work{% if case.sampling %} · {{ case.sampling.identifier }}{% endif %}{% endblock %}
+{% block content %}
+{% if not case %}
+<div class="pagehead"><div><div class="badge">{{ active.site.name }} · Practice</div><h1 class="registerTitle">Lab work</h1></div>
+<a class="primary" href="?case=new">{% include "icon.html" with icon="plus" %} Start sampling</a></div>
+<p>Record the field sample and test type, then continue to physical receipt. You can reopen the sample here to continue through publication and disposal. You can practise each role in one session. Use only approved, de-identified information. Entries stay separate from staff records and disappear from view when you sign out or the session expires.</p>
+{% if cases %}
+<h2>My practice samples</h2>
+{% for key,item in cases %}<a class="task workCase" href="?case={{ key }}">
+<span><b>{{ item.sampling.identifier }} · {{ item.sampling.commodity }}</b><small>{{ item.sampling.service|default:"Test type pending" }} · {{ item.lab_id|default:"Awaiting receipt" }}</small></span>
+<span>{{ item.status }} {% include 'icon.html' with icon='chevron-right' %}</span></a>{% endfor %}
+{% endif %}
+<div class="actions"><a class="secondary" href="{% url 'disposal' %}">Sample disposal and retention periods</a></div>
+<h2>What gets recorded</h2>
+<p>Choose a stage to edit a standalone draft or download its Excel form. Use Start sampling to follow all seven stages. Stage 4 includes assignment, quality checks and result entry.</p>
+<div class="stageCards">
+{% for number,k,step in forms_by_stage %}<a class="card" href="{% url 'draft_editor' 'work-'|add:k %}"><span class="tile">{{ number }}</span><div><strong>{{ step.0 }}</strong><small>{{ step.1 }}</small></div>{% include 'icon.html' with icon='chevron-right' %}</a>{% endfor %}
+</div>
+{% else %}
+<a href="{% url 'lab_work' %}" class="textlink">{% include "icon.html" with icon="arrow-left" %} All lab work</a>
+<div class="pagehead registerTitle"><div><h1>{% if terminal %}{{ terminal }}{% else %}{{ stage.0 }}{% endif %}</h1>
+{% if stage %}<p>Step {{ index }} of {{ steps|length }} · {{ stage.1 }} · Practice</p>{% endif %}</div>
+{% if case.publish %}<button class="secondary" type="button" id="print">{% include 'icon.html' with icon='printer' %} Print preview</button>{% endif %}</div>
+{% if not terminal %}<ol class="workProgress" aria-label="Work stages">{% for title,keys in steps %}<li {% if step in keys %}aria-current="step"{% endif %}><span>{{ forloop.counter }}</span> {{ title }}</li>{% endfor %}</ol>{% endif %}
+{% include "iso_links.html" with form_code="work-"|add:step %}
+{% if case.sampling %}
+<section class="workSummary">
+<div><small>Sample</small><strong>{{ case.sampling.identifier }} · {{ case.sampling.commodity }}</strong></div>
+<div><small>Collection site</small><strong>{{ case.sampling.collection_site }}</strong></div>
+<div><small>Test</small><strong>{{ case.sampling.service|default:"Pending" }}</strong></div>
+<div><small>Laboratory ID</small><strong>{{ case.lab_id|default:"Assigned at receipt" }}</strong></div>
+{% if case.assign %}<div><small>Method</small><strong>{{ case.assign.method }}</strong></div>
+<div><small>Equipment</small><strong>{{ case.assign.equipment }}</strong></div>
+<div><small>Material lot</small><strong>{{ case.assign.material }}</strong></div>
+<div><small>Analyst reference</small><strong>{{ case.assign.analyst }}</strong></div>{% endif %}
+</section>
+{% endif %}
+{% if step == "receipt" %}<h2>Recorded at sampling</h2><p>Lot {{ case.sampling.lot }} · Seal {{ case.sampling.seal }} · {{ case.sampling.quantity }} {{ case.sampling.unit }} · {{ case.sampling.condition }}</p>{% endif %}
+{% if step == "decision" %}<h2>Received</h2>
+<p>{{ case.receipt.identifier }} · Seal {{ case.receipt.seal }} · {{ case.receipt.quantity }} {{ case.receipt.unit }} · {{ case.receipt.condition }} · {{ case.receipt.location }}</p>
+{% if case.differences %}<p class="notice">Differences recorded · {{ case.differences|join:", " }}. Resolve by qualification or rejection.</p>{% endif %}{% endif %}
+{% if case.return_reason %}<div class="notice">Previous attempt stopped · {{ case.return_reason }}. Record a repeat assignment. The earlier entries remain in the history.</div>{% endif %}
+{% if case.analysis %}
+<section class="panel">
+<h2>{% if case.publish %}Demo result · No official standing{% elif case.return_reason %}Returned result{% else %}Result for review{% endif %}</h2>
+<p>{{ case.sampling.service }} · {{ case.sampling.commodity }} · Sample lot {{ case.sampling.lot }}</p>
+<h3>{{ case.analysis.qualifier }} {{ case.analysis.value }} {{ case.analysis.unit }}</h3>
+<p>{{ case.analysis.observation }}</p>{% include "technical_evidence.html" with result=case.analysis %}
+<small>Evidence {{ case.analysis.evidence }} · Calculation {{ case.analysis.calculation_version }}</small>
+{% if case.analysis.deviation %}<p>Exception · {{ case.analysis.deviation }}</p>{% endif %}
+<p>Acceptance · {{ case.decision.reason }}</p><p>Quality check · {{ case.qc.reason }}</p>
+{% if case.review %}<p>Review · {{ case.review.reason }}</p>{% endif %}
+{% if case.publish %}<p>Release reference · {{ case.publish.reference }} · {{ case.publish.reason }}</p><p>This practice result is visible only in this session. Nothing was sent externally.</p>{% endif %}
+</section>
+{% endif %}
+{% if step == "disposal" %}<p>Check the approved retention period for this sample type and test before recording disposal.</p>
+<a class="primary" href="{% url 'disposal' %}?entry={{ case_key }}">Check retention and disposal</a>{% endif %}
+{% if step == "rejected" %}<p class="notice">{{ case.decision.reason }} · Rejected samples cannot advance to analysis.</p>{% endif %}
+{% if form %}<div class="actions"><a class="secondary" href="{% url 'form_download' 'work-'|add:step %}">Download blank Excel</a></div>
+{% if step == "sampling" %}<p>Use a field ID and an officer reference. Record the collection time in East Africa Time. The lab ID is assigned at receipt.</p>{% endif %}
+{% if step == "publish" %}<p>This creates a session-only result preview. Official publication requires an authorised signatory and approved reporting scope.</p>{% endif %}
+<form method="post" novalidate autocomplete="off" class="practiceForm registerEntry">
+{% csrf_token %}<input type="hidden" name="context" value="{{ active.pk }}"><input type="hidden" name="step" value="{{ step }}"><input type="hidden" name="revision" value="{{ case.log|length }}">
+<fieldset><legend>{{ stage.1 }} record</legend>
+<div class="entryGrid">{% include 'fields.html' %}</div>
+<div class="actions"><button class="primary">{{ stage.3 }} {% include 'icon.html' with icon='arrow-right' %}</button><a href="{% url 'lab_work' %}">Back to list</a></div>
+</fieldset>
+</form>
+{% endif %}
+{% if case.log %}
+<h2>Work history</h2>
+{% for entry in case.log reversed %}<details class="logItem" {% if forloop.first %}open{% endif %}><summary>{{ entry.title }} · {{ entry.role }}<small>{{ entry.at }}</small></summary>
+{% for name,value in entry.fields %}<div class="biLine"><span>{{ name }}</span><strong>{{ value }}</strong></div>{% endfor %}
+</details>{% endfor %}
+{% endif %}
+{% endif %}
+{% endblock %}

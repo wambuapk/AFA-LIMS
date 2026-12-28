@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Forms and registers{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Forms and registers</h1><p>{{ active.site.name }} · {{ rows|length }} supplied forms</p></div>
+<div class="actions">
+<a class="primary" href="{% url 'form_download' 'all' %}">{% include 'icon.html' with icon='download' %} Download all blank forms (ZIP)</a>
+{% if active.role == "quality" %}<a class="secondary" href="{% url 'references' %}">Record index</a>{% endif %}</div></div>
+<p>Choose <b>Fill online</b> to create and edit drafts. Each Excel file includes a single form and a register for multiple entries. Keep offline copies in approved storage and transfer them manually for review.</p>
+<p>{% if demo %}Demo drafts expire with your session. {% endif %}Working copies use references for sensitive and controlled details. Keep signatures and original evidence in the approved records.</p>
+{% include "draft_list.html" %}
+<p><a href="{% url 'iso_register' %}">ISO/IEC 17025:2017</a> · Clause references for each form</p>
+<h2 class="formHeading">Laboratory forms</h2>
+<section class="registerGuide">
+{% for code,title,state,url,key,clauses in rows %}
+<div><small>FSL-{{ code }}<br>ISO {{ clauses }}</small><div><strong>{{ title }}</strong>
+{% if url %}<a class="textlink relatedLink" href="{{ url }}">Open {{ state|lower }} {% include 'icon.html' with icon='arrow-right' %}</a>{% endif %}</div>
+{% include "form_actions.html" with form_key=key %}</div>
+{% endfor %}
+</section>
+<h2 class="formHeading">Stock, record index and lab work</h2>
+<section class="registerGuide">
+{% for key,title in additional %}
+<div><small>Malaba</small><strong>{{ title }}</strong>{% include "form_actions.html" with form_key=key %}</div>
+{% endfor %}
+</section>
+{% endblock %}

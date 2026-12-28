@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}<h1>Private statistics preview</h1>
+<p>Publication blocked. Disclosure rules and privacy and owner approvals are required.</p>
+<form method="post">{% include 'context.html' %}{% include 'fields.html' %}<button class="primary">Freeze private preview</button></form>
+{% for d in drafts %}<article class="panel">{{ d.month|date:"F Y" }} · {{ d.received }} · {{ d.definition }} · Excludes {{ d.exclusions }}</article>{% empty %}No previews{% endfor %}{% endblock %}

@@ -1,0 +1,99 @@
+name: LIMS checks and staging
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lims-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check first launch, database restart and empty installation
+        run: |
+          python launch.py check
+          python launch.py stop
+          python launch.py check
+      - name: Stop the private test database
+        if: always()
+        run: python launch.py stop
+  stage:
+    needs: desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Scan source and install isolated tools
+        run: |
+          python scripts/check_secrets.py
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          .venv/bin/python -m pip check
+          .venv/bin/python -m pip freeze > .local-requirements.txt
+          python -m venv .local/tools
+          .local/tools/bin/pip install pip-audit==2.10.1 playwright==1.62.0
+          .local/tools/bin/playwright install --with-deps chromium firefox webkit
+          mkdir -p .local/assurance
+          npm install --prefix .local/assurance --ignore-scripts --no-fund axe-core@4.14.1
+          npm audit --prefix .local/assurance --audit-level=moderate
+      - name: PostgreSQL checks, migrations and restore drill
+        run: |
+          bash scripts/db
+          .venv/bin/python manage.py check --settings=edition.settings
+          .venv/bin/python manage.py makemigrations --check --dry-run
+          .venv/bin/python manage.py migrate --noinput
+          .venv/bin/python manage.py test
+          .venv/bin/python manage.py test edition.verification --settings=edition.settings
+          bash scripts/restore_check
+          bash scripts/db stop
+      - name: Build and test an isolated staging installation
+        run: |
+          set -euo pipefail
+          mkdir -p .local/dist
+          .venv/bin/python edition/scripts/package.py .local/dist
+          unzip -tq .local/dist/Malaba-LIMS.zip
+          unzip -q .local/dist/Malaba-LIMS.zip -d .local/isolated
+          cd .local/isolated/Malaba-LIMS
+          ln -s "$GITHUB_WORKSPACE/.venv" .venv
+          mkdir -p .local
+          ln -s "$GITHUB_WORKSPACE/.local/assurance" .local/assurance
+          bash scripts/stage &
+          export LIMS_PREVIEW_HOST=preview.example.invalid
+          bash scripts/role-demo 127.0.0.1:3000 &
+          curl -fsS --retry 12 --retry-delay 2 --retry-connrefused http://127.0.0.1:9030/health/ready/
+          curl -fsS --retry 20 --retry-delay 2 --retry-connrefused http://127.0.0.1:3000/revision
+          python scripts/smoke.py
+          python edition/scripts/preview_check.py 3000
+          python scripts/monitor.py preview stage
+          "$GITHUB_WORKSPACE/.local/tools/bin/python" edition/scripts/browser.py Malaba-LIMS.html http://127.0.0.1:9030/ --bundled
+          "$GITHUB_WORKSPACE/.local/tools/bin/python" edition/scripts/acceptance.py --engines
+          "$GITHUB_WORKSPACE/.local/tools/bin/python" edition/scripts/demo_check.py 3000
+      - name: Block artifact promotion on known Python advisories
+        run: .local/tools/bin/pip-audit -r .local-requirements.txt --no-deps --disable-pip
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: controlled-development-build
+          path: .local/dist/
+          retention-days: 5
+          if-no-files-found: error

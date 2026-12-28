@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Laboratory workflow{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Laboratory workflow</h1><a class="primary" href="{% url 'lab_work' %}">{% include "icon.html" with icon="clipboard-pen" %} Open lab work</a></div>
+<p>Follow the seven stages from sampling to disposal. Your role is highlighted below. See the <a href="{% url 'iso_register' %}?section=7">ISO/IEC 17025:2017 process checks</a>.</p>
+<ol class="labFlow">
+{% for label,icon,owner,description in steps %}
+<li id="{{ label|slugify }}" {% if label == own_stage %}class="ownStep"{% endif %}>
+<span class="tile">{% include 'icon.html' %}</span><div>
+<h2>{{ forloop.counter }}. {{ label }} {% if label == own_stage %}<span class="badge">Your role</span>{% endif %}</h2>
+<strong>{{ owner }}</strong>
+<p>{{ description }}</p>
+{% if demo and label == "Sampling" %}<a class="textlink" href="{% url 'lab_work' %}?case=new">Start sampling {% include 'icon.html' with icon='arrow-right' %}</a>{% endif %}
+{% if label == "Sample disposal" %}<a class="textlink" href="{% url 'disposal' %}">Open disposal register {% include 'icon.html' with icon='arrow-right' %}</a>{% endif %}
+{% if label == own_stage %}
+{% if active.role == "analyse" %}<a class="textlink" href="{% url 'runs' %}">Open my worksheets {% include 'icon.html' with icon='arrow-right' %}</a>
+{% else %}<a class="textlink" href="{% url 'received' %}">Review arrivals {% include 'icon.html' with icon='arrow-right' %}</a>{% endif %}
+{% endif %}
+</div></li>
+{% endfor %}
+</ol>
+{% endblock %}

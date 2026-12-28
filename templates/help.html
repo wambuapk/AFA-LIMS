@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Help{% endblock %}{% block content %}
+<article class="narrow"><h1>Staff help</h1><h2>Access your laboratory</h2><p>{% if demo %}Choose an example account on the sign-in page. Sign out to try a different role. Keep real data out of the demo.{% else %}Use your assigned @afa.go.ke address, password and authenticator code. If you have several active assignments, choose one after signing in. Contact ICT for access or recovery.{% endif %}</p>
+<h2>Review laboratory activity</h2><p>Analysts, supervisors and directors can open Analytics to select a date range or Scheduled reports to download a completed summary. The figures are for internal review only. Only authorised signatories can release laboratory certificates. Store exports securely.</p>
+<h2>Track a sample</h2><p>Registered samples await arrival. Reception records physical arrival and starts custody. A supervisor resolves any discrepancies before laboratory work. A laboratory decision never clears a consignment.</p>
+<h2 id="privacy">Privacy &amp; security</h2><p>Use an authorised workstation. Do not share codes or save credentials. Sign out before leaving and secure printed material. Report suspected disclosure to your privacy officer.</p>
+<a href="{% url 'login' %}">Return to staff portal</a></article>{% endblock %}

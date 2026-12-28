@@ -1,0 +1,8 @@
+<section class="card journey">
+<div class="cardhead"><h2>Laboratory workflow</h2><a href="{% url 'workflow' %}">View workflow {% include "icon.html" with icon="arrow-right" %}</a></div>
+<div class="stages">
+{% for label,icon in stages %}
+<a href="{% url 'workflow' %}#{{ label|slugify }}">{% include 'icon.html' %}{{ label }}</a>
+{% if not forloop.last %}{% include 'icon.html' with icon='chevron-right' %}{% endif %}
+{% endfor %}
+</div></section>

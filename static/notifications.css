@@ -1,0 +1,20 @@
+#notificationBell{position:relative;overflow:visible;display:inline-flex;align-items:center;justify-content:center}
+.bellBadge{position:absolute;top:-4px;right:-5px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:12px;background:#b62337;color:#fff;font:700 11px/1 system-ui;box-shadow:0 0 0 2px var(--surface,#fff)}
+.bellBadge[hidden],#inboxRefresh[hidden]{display:none}
+.bellAnnounce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.inboxTabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 18px}
+.inboxTabs a{padding:9px 12px;font-size:14px;border-radius:9px;color:inherit;text-decoration:none}
+.inboxTabs a:hover{background:var(--soft,#eef6f1)}
+.inboxTabs a[aria-current]{background:var(--masthead,#135f47);color:white;box-shadow:inset 0 -3px var(--gold,#f7bf32);font-weight:650}
+.inboxItem{border:1px solid var(--line,#dde5e0);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;padding:18px 20px}
+.inboxItem.newItem{border-inline-start:4px solid var(--green,#11684d);padding-inline-start:17px}
+.inboxItem .actions{flex:none;flex-wrap:wrap;margin:0;gap:18px}
+.inboxDetail{min-width:0;overflow-wrap:anywhere}
+.inboxItem .inboxDetail h2{font-size:17px;margin:10px 0 3px;letter-spacing:-.02em}
+.inboxItem .inboxDetail p,#inboxTotal{margin:0}
+.inboxMeta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--muted,#53645f);font-size:13px}
+.inboxMeta b{color:var(--green,#11684d);font-size:12px}
+.inboxMeta .attentionBadge{background:#fdefe1;color:#873601}
+[data-theme=dark] .inboxMeta .attentionBadge{background:#4c3322;color:#ffd1aa}
+[data-theme=dark] .bellBadge{background:#fa9e91;color:#351212;box-shadow:0 0 0 2px #152924}
+@media(max-width:760px){.inboxItem{align-items:stretch;flex-direction:column;padding:14px}.inboxItem.newItem{padding-inline-start:11px}.inboxItem .actions{justify-content:space-between}.inboxTabs a{padding:8px;font-size:13px}}

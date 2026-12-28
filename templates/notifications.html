@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <span class="badge">{{ active.site.name }} · {{ active.get_role_display }}</span>
+    <h1 class="registerTitle">Notifications</h1>
+    <p id="inboxTotal" data-unread="{{ unread }}">{{ unread }} unread · Times in EAT</p>
+  </div>
+  {% if unread %}
+  <form method="post">
+    {% include "context.html" %}
+    <input type="hidden" name="snapshot" value="{{ snapshot }}">
+    <button class="secondary" name="action" value="all">Mark all as read</button>
+  </form>
+  {% endif %}
+</div>
+<nav class="inboxTabs" aria-label="Filter notifications">
+  <a href="?tab=all" {% if tab == 'all' %}aria-current="page"{% endif %}>All</a>
+  <a href="?tab=unread" {% if tab == 'unread' %}aria-current="page"{% endif %}>Unread</a>
+  <a href="?tab=attention" {% if tab == 'attention' %}aria-current="page"{% endif %}>Needs attention</a>
+</nav>
+<p class="notice" id="inboxRefresh" hidden>Notifications have changed. <a href="?tab={{ tab }}">Refresh inbox</a></p>
+{% for item in page %}
+<article class="inboxItem{% if item.unread %} newItem{% endif %}">
+  <div class="inboxDetail">
+    <div class="inboxMeta"><span class="badge{% if item.priority <= 1 %} attentionBadge{% endif %}">{{ item.category }}</span>
+      {% if item.when %}<span>{{ item.when }}</span>{% endif %}
+      {% if item.unread %}<b>Unread</b>{% endif %}
+    </div>
+    <h2>{{ item.title }}</h2>
+    <p>{{ item.description }}</p>
+  </div>
+  <form class="actions" method="post">
+    {% include 'context.html' %}
+    <input type="hidden" name="key" value="{{ item.key }}">
+    {% if item.unread %}<button class="textlink" name="action" value="read" aria-label="Mark as read · {{ item.title }}">Mark as read</button>{% endif %}
+    <button class="secondary" name="action" value="open" aria-label="Open · {{ item.title }}">Open {% include 'icon.html' with icon='arrow-right' %}</button>
+  </form>
+</article>
+{% empty %}
+<div class="empty">
+  <span class="tile">{% include 'icon.html' with icon='bell' %}</span>
+  <h2>{% if tab == "unread" %}All caught up{% elif tab == "attention" %}Nothing needs attention{% else %}No notifications yet{% endif %}</h2>
+  <p>{% if tab == "all" %}Updates and reminders for your current assignment will appear here.{% else %}<a href="?tab=all">View all notifications</a>{% endif %}</p>
+</div>
+{% endfor %}
+{% include 'pages.html' %}
+<p><small>Reading a reminder leaves the task open. New deadlines and changes in urgency can bring it back to your attention.</small></p>
+{% endblock %}

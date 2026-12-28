@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}ISO/IEC 17025:2017{% endblock %}
+{% block content %}
+<div class="pagehead">
+<div><span class="badge">{{ active.site.name }} · Quality management</span>
+<h1 class="registerTitle">ISO/IEC 17025:2017</h1></div>
+<a class="secondary" href="?{{ download }}">{% include "icon.html" with icon="download" %} Download checklist</a></div>
+<p>Use the AFA draft quality manual, section 33, to locate the records for each topic. Verify requirements against the controlled standard and approved laboratory scope. This register does not establish accreditation.</p>
+{% if selected %}<a class="textlink" href="{% url 'iso_register' %}">{% include 'icon.html' with icon='arrow-left' %} All topics</a>
+{% else %}
+{% if can_monitor %}
+<div class="workSummary">
+<div><small>Awaiting review</small><strong>{{ counts.pending }}</strong></div>
+<div><small>Action required</small><strong>{{ counts.gap }}</strong></div>
+<div><small>Evidence recorded</small><strong>{{ counts.recorded }}</strong></div>
+<div><small>Outside scope</small><strong>{{ counts.excluded }}</strong></div>
+</div>{% endif %}
+{% if active.role == 'ict' %}<p>Your workspace covers data and information systems.</p>{% else %}
+<form class="tools catalogueSearch" method="get">
+<label>Section<select name="section"><option value="">All sections</option>{% for code,name in sections.items %}<option value="{{ code }}" {% if section == code %}selected{% endif %}>{{ code }} · {{ name }}</option>{% endfor %}</select></label>
+{% if can_monitor %}<label>Review status<select name="state"><option value="">All statuses</option>{% for key,name in states.items %}<option value="{{ key }}" {% if state == key %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}
+<button class="secondary">Filter</button>{% if state or section %}<a href="?">Clear</a>{% endif %}</form>
+{% endif %}{% endif %}
+{% for row in rows %}
+<article class="panel isoRow">
+<div class="pagehead">
+<div><small>AFA manual § {{ row.manual }}</small><h2>{{ row.code }} · {{ row.title }}</h2></div>
+{% if can_monitor %}<span class="badge">{{ row.label }}{% if row.due %} · {% if row.due < today %}Overdue{% else %}Due{% endif %} {{ row.due|date:"d M Y" }}{% endif %}</span>{% endif %}
+</div>
+<p>{{ row.prompt }}</p>
+{% if selected %}
+{% if row.related %}<h3>Related forms</h3>
+{% for key,title in row.related %}<p><a href="{% url 'draft_editor' key %}">{{ title }}</a></p>{% endfor %}{% endif %}
+{% if active.role == "quality" and row.status == "gap" %}<a class="secondary" href="{% url 'capa' %}">Open corrective action</a>{% endif %}
+{% else %}<a class="textlink" href="?clause={{ row.code }}">View clause {{ row.code }} {% include 'icon.html' with icon='arrow-right' %}</a>{% endif %}
+</article>
+{% empty %}<p>No topics match these filters. <a href="{% url 'iso_register' %}">Show all topics</a></p>{% endfor %}
+{% if form %}
+<h2>Record assessment</h2>
+<p>Use controlled references only. Keep personal details and case information in the restricted original. Each entry adds a version.</p>
+{% if demo %}<p class="notice">Practice assessments stay in this session. Use approved de-identified information only.</p>{% endif %}
+<form class="registerEntry isoAssessment" method="post" novalidate autocomplete="off">
+{% include "context.html" %}<input type="hidden" name="clause" value="{{ selected }}"><input type="hidden" name="version" value="{{ version }}">
+<div class="entryGrid">{% include "fields.html" %}</div>
+<button class="primary">Save assessment</button></form>
+<h2>Assessment history</h2>
+{% for item in history %}
+<details class="logItem" {% if forloop.first %}open{% endif %}>
+<summary>Version {{ item.version }} · {{ item.get_status_display }} · {{ item.recorded|date:"d M Y H:i" }} EAT</summary>
+<p>Recorded by assignment {{ item.author_id|default:active.pk }} · Owner {{ item.owner }}</p>
+<p>Procedure · {{ item.procedure }}</p><p>Evidence · {{ item.evidence|default:"Outstanding" }}</p>
+<p>{{ item.reason }}</p>{% if item.due %}<p>Action due {{ item.due|date:"d M Y" }}</p>{% endif %}
+</details>{% empty %}<p>No assessment recorded for this topic.</p>{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .local
+bindir=$(echo .venv/lib/python*/site-packages/pgserver/pginstall/bin)
+export PATH="$bindir:$PATH" PGDATA="$PWD/.local/data" PGHOST="$PWD/.local"
+case "${1:-start}" in
+ start)
+ if [ ! -f "$PGDATA/PG_VERSION" ]; then
+   initdb -D "$PGDATA" --auth-local=peer --auth-host=reject --encoding=UTF8 --locale=C --no-instructions
+ fi
+ if ! pg_ctl status >/dev/null; then
+   pg_ctl -l "$PWD/.local/server.log" -o "-k \"$PGHOST\" -c listen_addresses=''" -w start
+ fi
+ if ! psql -d postgres -Atc "select datname from pg_database where datname='lims'" | grep -qx lims; then createdb lims; fi
+ if [ ! -s .local/key ]; then .venv/bin/python -c 'import secrets;print(secrets.token_urlsafe(64))' > .local/key; fi
+ ;;
+ stop) pg_ctl -w stop ;;
+ *) exit 2 ;;
+esac

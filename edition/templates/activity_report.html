@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ label }} activity report · {{ through|date:"d M Y" }}{% endblock %}
+{% block content %}
+<article class="activityReport">
+<a class="textlink" href="{% url 'archive' %}?kind={{ kind }}&amp;page={{ page|urlencode }}">{% include "icon.html" with icon="arrow-left" %} Back to scheduled reports</a>
+<div class="pagehead">
+<div><span class="badge">{{ active.site.name }} · {% if demo %}Demo only{% else %}Internal use{% endif %}</span>
+<h1>{{ label }} activity report</h1>
+<strong>{{ report.start|date:"d M Y" }} – {{ through|date:"d M Y" }}</strong></div>
+<div class="actions">
+<a class="primary" href="?report={{ report.pk }}&amp;format=pdf">{% include 'icon.html' with icon='download' %} Download PDF</a>
+<a class="secondary" href="?report={{ report.pk }}&amp;format=csv">{% include 'icon.html' with icon='download' %} Download CSV</a>
+</div></div>
+<p>Generated {{ report.generated|date:"d M Y, H:i" }} EAT · Due {{ report.due|date:"d M Y, H:i" }} EAT</p>
+<p>Internal activity summary. For current quality actions, see the <a href="{% url 'iso_register' %}">ISO/IEC 17025:2017 register</a>.</p>
+<div class="reportMeasures">
+{% for title,measures in sections %}
+<section class="panel"><h2>{{ title }}</h2>
+{% for label,value in measures %}
+<div class="biLine"><span>{{ label }}</span><strong>{{ value|default_if_none:"No eligible records" }}</strong></div>
+{% endfor %}
+</section>
+{% endfor %}
+</div>
+<p>These totals reflect the records available when the report was generated. Each event counts on its Nairobi date. Certificates issued include amendments. Turnaround measures time from receipt to first issue for certificates first issued in this period.</p>
+{% include "confidential.html" %}
+</article>
+{% endblock %}

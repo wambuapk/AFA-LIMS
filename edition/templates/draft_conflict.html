@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Draft changed{% endblock %}
+{% block content %}<h1>Draft changed</h1><p>A newer revision is available. Your entries have not been saved.</p>
+<a class="primary" href="{% url 'draft_editor' key %}">Open current drafts</a>{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block title %}{{ title }}{% endblock %}{% block content %}
+<div class="narrow"><h1>{{ title }}</h1>
+{% if lookup %}<p>Find the linked case without changing custody. Open the verified movement form on that case to record a transfer.</p>{% endif %}{% if action %}<article><h2>{{ action.finding }}</h2><p>{{ action.cause }} · {{ action.containment }}</p><p>{{ action.action }} · {{ action.evidence }}</p></article>{% endif %}
+{% include 'sampling_context.html' %}
+{% if case %}<a href="{% url 'detail' case.pk %}">{{ case.reference }}</a> · Saved draft{% endif %}
+{% if run %}<h2>Run {{ run.pk }}</h2>
+{% for job in run.work.all %}<p>{{ job.receipt.lab_id }} · {{ job.receipt.sample.commodity }} · {{ job.receipt.sample.service }}</p>{% endfor %}
+<p>Method {{ run.method.code }} · Equipment {{ run.instrument.code }} · Material {{ run.lot.code }} · {{ run.lot.version }}</p>
+{% with calibration=run.calibration_at_assignment %}<p>Calibration at assignment · {% if calibration %}{{ calibration.reference }} · {{ calibration.get_outcome_display }} · Due {{ calibration.next_due|date:"d M Y" }}{% else %}No entry on file at assignment{% endif %}</p>{% endwith %}{% endif %}
+{% if allocation %}<p>Only approved combinations for this sample and test are listed. If none are available, ask Quality to verify the scope, staff authorisation and released resources.</p>{% endif %}
+{% if sample %}<p>{{ sample.commodity }} · Test {{ sample.service }} · Lot {{ sample.lot }}</p><h2>Declared</h2>{% include 'declaration.html' with s=sample %}<h2>Observed</h2>{% endif %}
+{% if receipt %}<p>Laboratory ID {{ receipt.lab_id }} · {{ receipt.sample.commodity }} · {{ receipt.sample.service }}</p>{% include 'declaration.html' with s=receipt %}<p>{{ receipt.differences|join:", " }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate>{% include "context.html" %}<input type="hidden" name="last" value="{{ last }}">
+{% include 'fields.html' %}
+{% if tracking %}<fieldset><legend>Tracking details</legend>{% include 'fields.html' with form=tracking error_id='tracking-errors' %}</fieldset>{% endif %}
+<button class="primary">{{ button }}</button>
+{% if tracking %}<button class="secondary" name="draft" value="1">Save draft to add more samples</button>{% endif %}</form></div>{% endblock %}

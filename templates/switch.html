@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block content %}<h1>Choose a laboratory and role</h1>
+<form method="post">{% csrf_token %}{% for a in options %}<p><button name="assignment" value="{{ a.pk }}">{{ a.site.name }} · {{ a.get_role_display }} · until {{ a.ends|date:"d M Y H:i" }} EAT</button></p>{% empty %}No current assignments. Contact ICT.{% endfor %}</form>{% endblock %}
