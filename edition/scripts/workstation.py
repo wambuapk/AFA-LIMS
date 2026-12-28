@@ -11,6 +11,7 @@ import sysconfig
 import threading
 import time
 import webbrowser
+from importlib.resources import files
 from pathlib import Path
 from urllib.request import ProxyHandler, build_opener
 
@@ -44,6 +45,19 @@ def grant_windows_database_access():
     )
 
 
+def install_windows_timezones():
+    # The pgserver 0.1.4 Windows wheel omits the IANA zone files. Use the
+    # same pinned tzdata as Python for Django sessions and Nairobi reports.
+    destination = BIN.parent / "share/postgresql/timezone"
+    zones = files("tzdata") / "zoneinfo"
+    for name in ("UTC", "Africa/Nairobi"):
+        path = destination / name
+        data = (zones / name).read_bytes()
+        if not path.exists() or path.read_bytes() != data:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+
+
 def secret(path):
     if not path.exists():
         if (DATA / "PG_VERSION").exists():
@@ -75,6 +89,7 @@ def database(action):
     secret(LOCAL / "key")
     connection = {}
     if WINDOWS:
+        install_windows_timezones()
         # No peer sockets on Windows. Use SCRAM, a private random key and loopback only.
         key = LOCAL / "postgres.key"
         connection.update(
@@ -195,8 +210,16 @@ def main(action):
 
         enrol(check_only=action == "check")
         if action == "check":
+            from django.db import connection
             from django.test import Client
 
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT EXTRACT(HOUR FROM TIMESTAMPTZ '2026-01-01 03:00:00+00' "
+                    "AT TIME ZONE 'Africa/Nairobi')"
+                )
+                if cursor.fetchone()[0] != 6:
+                    sys.exit("Local database failed the Nairobi time zone check.")
             client = Client(HTTP_HOST="127.0.0.1")
             for path, marker in (
                 ("/", b"Laboratory overview"),

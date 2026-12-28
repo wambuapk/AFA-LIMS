@@ -43,7 +43,12 @@ pg_ctl -D "$drill/data" -l "$drill/log" -o "-k $PGHOST -c listen_addresses=''" -
 createdb restored
 gpg --batch --pinentry-mode loopback --passphrase-file "$drill/key" --decrypt "$drill/backup.gpg" | pg_restore -e --no-owner -d restored
 dump restored > "$drill/after.sql"
-cmp "$drill/before.sql" "$drill/after.sql"
+# PostgreSQL rewrites some CHECK constraint casts when parsing a dump.
+# Round-trip the independent plain SQL through the same server for comparison.
+createdb reference_db
+psql -X -q -v ON_ERROR_STOP=1 -d reference_db -f "$drill/before.sql" >/dev/null
+dump reference_db > "$drill/reference.sql"
+cmp "$drill/reference.sql" "$drill/after.sql"
 PGDATABASE=restored .venv/bin/python manage.py migrate --check
 echo "Restored into separate PostgreSQL cluster. Schema, sequences, data and migrations verified."
 if [[ "${1:-}" == "--retain" ]]; then
